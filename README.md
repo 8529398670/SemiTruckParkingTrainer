@@ -2,7 +2,7 @@
 
 A mobile-first web app for learning to reverse a 53-foot tractor–semitrailer:
 a real articulated-vehicle model, a live projection of where the trailer is
-going, an instructor line you can switch on when you are lost, and ten yards
+going, an instructor line you can switch on when you are lost, and eighteen yards
 that get progressively meaner.
 
 Each yard is drawn **the way you start out facing**: the cab points up the
@@ -166,14 +166,22 @@ Turn them off as you improve. That is the point of the exercise.
 |---|---|---|
 | 1 | Straight Line Back | tiny corrections; catching a drift |
 | 2 | Off Line, Off Angle | recovering a skewed start between barriers |
-| 3 | 45° Dock | your first swing, with room |
-| 4 | 90° Alley Dock, sight side | the classic; setup discipline |
-| 5 | 90° Alley Dock, blind side | the same hole with the wrong mirror |
-| 6 | Tight Street | narrower doors, sharper angle |
-| 7 | Parallel Park | S-ing a trailer into a marked box |
-| 8 | Jackknife Recovery | you cannot fix it in reverse — pull forward |
-| 9 | Boxed In | multi-pull-up shuffling out of a bad spot |
-| 10 | Night Shift Final | blind side, narrow, 0.45 m of tolerance |
+| 3 | Offset Back — Left | straight, one lane over, straight again |
+| 4 | 45° Dock | your first swing, with room |
+| 5 | 90° Alley Dock, sight side | the classic; setup discipline |
+| 6 | 45° Dock, blind side | half a corner you cannot watch |
+| 7 | Serpentine | weaving a trailer backwards between two stacks |
+| 8 | 90° Alley Dock, blind side | the same hole with the wrong mirror |
+| 9 | Dogleg Alley | a kerbed lane that bends part way down |
+| 10 | Tight Street | narrower doors, sharper angle |
+| 11 | Parallel Park | S-ing a trailer into a marked box |
+| 12 | Parallel Park, blind side | the same box over your right shoulder |
+| 13 | Jackknife Recovery | you cannot fix it in reverse — pull forward |
+| 14 | Threading the Needle | 90° off the street into a 5 m container gap |
+| 15 | Boxed In | multi-pull-up shuffling out of a bad spot |
+| 16 | The Horseshoe | a continuous 180° back around a parked row |
+| 17 | The Gauntlet | weave, straighten, then blind-side it home, at night |
+| 18 | Night Shift Final | blind side, narrow, 0.45 m of tolerance |
 
 Plus a free practice yard with nothing scored.
 
@@ -247,7 +255,19 @@ dockerRun.sh          build and run it, locked down
 
 Each level is defined by its *finished* pose plus a few guide segments walked
 back out of the hole; the setup mark, the painted lines and the neighbouring
-trailers are all derived from that. Every yard is verified solvable — the
-guidance controller drives all eleven from the setup mark into the hole
-without touching anything, at both the pedal-held crawl and the cab's
-idle-creep speed.
+trailers are all derived from that. The path-following yards go one step
+further and hang their scenery off the guide line itself (`rails`, `gate`),
+so a container wall is "3.6 m to the left, from 10 m in to 18 m in" rather
+than a list of coordinates that stops being right the moment a radius
+changes. Every yard is verified solvable — the guidance controller drives all
+nineteen from the setup mark into the hole without touching anything, at both
+the pedal-held crawl and the cab's idle-creep speed.
+
+One piece of geometry decides how those yards are laid out. **Reversing, the
+tractor off-tracks to the *outside* of a bend** — the opposite of what it does
+going forward — by roughly `L₂·sin(art)`, which at a working 40° of
+articulation is about eight metres. So a reverse weave or a bending alley can
+only ever be tight on one side; walling in both would make it unbackable by
+anything, including the controller. The cones and containers therefore sit
+where the swept envelope says they can, and where they will still catch a
+driver who cuts it.
