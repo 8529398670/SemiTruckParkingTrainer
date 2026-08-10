@@ -52,16 +52,8 @@
     self.bar.addEventListener('pointercancel', up);
 
     /* ---- pedals: hold to move ---- */
-    const hold = (node, g) => {
-      const on = e => { self.setGear(g); node.classList.add('held'); e.preventDefault(); };
-      const off = e => { if (self.gear === g) self.setGear(0); node.classList.remove('held'); };
-      node.addEventListener('pointerdown', on);
-      node.addEventListener('pointerup', off);
-      node.addEventListener('pointerleave', off);
-      node.addEventListener('pointercancel', off);
-    };
-    hold(el.fwd, 1);
-    hold(el.rev, -1);
+    this.holdBtn(el.fwd, 1);
+    this.holdBtn(el.rev, -1);
     el.center.addEventListener('click', () => self.setSteer(0));
 
     /* ---- keyboard (desktop) ---- */
@@ -144,6 +136,20 @@
       self.rend.userZoom = true;
       e.preventDefault();
     }, { passive: false });
+  };
+
+  /**
+   * Hold-to-move: the button owns the gear only while it is held down.
+   * Shared by the deck's pedals and the floating overlay's forward/reverse.
+   */
+  Controls.prototype.holdBtn = function (node, g) {
+    const self = this;
+    const on = e => { self.setGear(g); node.classList.add('held'); e.preventDefault(); };
+    const off = () => { if (self.gear === g) self.setGear(0); node.classList.remove('held'); };
+    node.addEventListener('pointerdown', on);
+    node.addEventListener('pointerup', off);
+    node.addEventListener('pointerleave', off);
+    node.addEventListener('pointercancel', off);
   };
 
   Controls.prototype.setGear = function (g) {

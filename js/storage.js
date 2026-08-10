@@ -17,6 +17,7 @@
       northUp: false,              // orient to north instead of the cab's start
       driverView: false,           // out of the windscreen instead of top down
       mirrors: true,               // west-coast mirrors in the driver's view
+      overlayCtl: false,           // float wheel + forward/reverse over the yard
       cabControls: false,          // wheel + gas + brake overlay
       imperial: false,
       unlockAll: false

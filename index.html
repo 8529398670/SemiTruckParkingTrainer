@@ -40,13 +40,14 @@
       <button class="opt" data-t="northUp"><b>North-up map</b><i>Orient the yard to north instead of to the cab's starting direction</i></button>
       <button class="opt" data-t="driverView"><b>Driver's view</b><i>Look out of the windscreen instead of down on the yard</i></button>
       <button class="opt" data-t="mirrors"><b>Mirrors</b><i>Left and right west-coast mirrors in the driver's view</i></button>
-      <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Steering wheel, gas and brake instead of the bar — idles forward in gear</i></button>
+      <button class="opt" data-t="overlayCtl"><b>Overlay controls</b><i>Float the wheel and the pedals over the yard instead of a deck below it — the view goes full screen</i></button>
+      <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Steering wheel, gas, brake and a shifter, also floating — idles forward in gear</i></button>
       <button class="opt" data-t="imperial"><b>Feet</b><i>Show distances in feet instead of metres</i></button>
       <button class="opt" data-t="unlockAll"><b>Unlock everything</b><i>Skip the progression</i></button>
       <button class="opt danger" id="btnReset"><b>Reset progress</b><i>Wipe stars and settings</i></button>
     </div>
   </details>
-  <footer class="foot">Up is the way you start out facing · drag the wheel bar · hold a pedal</footer>
+  <footer class="foot">Up is the way you start out facing · drag the wheel · hold a pedal · ⚙ for the overlays</footer>
 </section>
 
 <!-- ============================================================ GAME -->
@@ -57,12 +58,27 @@
     <div class="topbar">
       <button class="icon" id="btnPause" aria-label="Pause">▌▌</button>
       <button class="icon vw" id="btnView" aria-label="Switch view">CAB</button>
+      <button class="icon gear" id="btnQuick" aria-label="Display options" aria-expanded="false">⚙</button>
       <span class="lvl" id="hudLevel">—</span>
       <span class="chips">
         <span class="chip" id="hudTime">0:00</span>
         <span class="chip"><i>↩</i><b id="hudPull">0</b></span>
         <span class="chip"><i>✳</i><b id="hudHit">0</b></span>
       </span>
+    </div>
+
+    <!-- the five drive-time toggles, folded away behind the gear so they stop
+         eating two rows of a phone's control deck -->
+    <div class="quick" id="quickPop">
+      <div class="qhead">Show while driving</div>
+      <button class="qopt" data-t="trajLine"><b>Path</b><i>Projection lines</i><span class="sw"></span></button>
+      <button class="qopt" data-t="trajBox"><b>Box</b><i>Ghost trailer boxes</i><span class="sw"></span></button>
+      <button class="qopt" data-t="guide"><b>Line</b><i>Instructor's line</i><span class="sw"></span></button>
+      <button class="qopt" data-t="hint"><b>Hint</b><i>Where the wheel wants to be</i><span class="sw"></span></button>
+      <button class="qopt" data-t="calls"><b>Talk</b><i>Instructor's calls</i><span class="sw"></span></button>
+      <div class="qhead">Controls</div>
+      <button class="qopt" data-t="overlayCtl"><b>Float</b><i>Wheel and pedals over the yard</i><span class="sw"></span></button>
+      <button class="qopt" data-t="cabControls"><b>Cab</b><i>Wheel, gas, brake and shifter</i><span class="sw"></span></button>
     </div>
 
     <div class="readouts">
@@ -88,19 +104,27 @@
         <button class="pdl gas" id="pGas"><span>GAS</span></button>
       </div>
     </div>
+
+    <!-- the simple controls, floating: same wheel as the cab overlay but with
+         the deck's hold-to-move forward and reverse instead of pedals -->
+    <div class="ovl" id="ovlControls">
+      <canvas id="ovlWheel" class="ovlwheel" title="Steering wheel"></canvas>
+      <div class="ovlmid">
+        <canvas id="ovlGauge" class="ovlgauge" title="Trailer angle"></canvas>
+        <button class="ovlctr" id="ovlCenter">CENTRE</button>
+      </div>
+      <div class="ovlpedals">
+        <button class="opdl fwd" id="ovlFwd">FORWARD</button>
+        <button class="opdl rev" id="ovlRev">REVERSE</button>
+      </div>
+    </div>
   </div>
 
   <div class="deck">
     <div class="deckrow">
       <canvas id="gaugeCv" class="gauge" title="Trailer angle"></canvas>
       <canvas id="wheelCv" class="wheelcv" title="Steering wheel"></canvas>
-      <div class="tgls">
-        <button class="tg" data-t="trajLine" title="Projection lines">Path</button>
-        <button class="tg" data-t="trajBox" title="Projected trailer boxes">Box</button>
-        <button class="tg" data-t="guide" title="Instructor's line">Line</button>
-        <button class="tg" data-t="hint" title="Wheel-bar hint">Hint</button>
-        <button class="tg" data-t="calls" title="Instructor's calls">Talk</button>
-      </div>
+      <button class="ctrbtn" id="pCenter">CENTRE WHEEL</button>
     </div>
 
     <div class="steerwrap">
@@ -116,7 +140,6 @@
 
     <div class="pedals">
       <button class="pedal fwd" id="pFwd">FORWARD</button>
-      <button class="pedal ctr" id="pCenter">CENTRE<small>wheel</small></button>
       <button class="pedal rev" id="pRev">REVERSE</button>
     </div>
   </div>
@@ -165,6 +188,7 @@
       <button class="opt" data-t="northUp"><b>North-up map</b><i>Orient to north instead of the cab</i></button>
       <button class="opt" data-t="driverView"><b>Driver's view</b><i>Out of the windscreen</i></button>
       <button class="opt" data-t="mirrors"><b>Mirrors</b><i>Both west-coast mirrors</i></button>
+      <button class="opt" data-t="overlayCtl"><b>Overlay controls</b><i>Float the wheel and pedals over the yard</i></button>
       <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Wheel, gas and brake</i></button>
       <button class="opt" data-t="imperial"><b>Feet</b><i>Imperial distances</i></button>
     </div>
@@ -217,10 +241,17 @@
     <h3>Reading the yard</h3>
     <p>The blue line is where your doors are headed if you hold the wheel exactly where it is,
        and the ghost boxes are where the trailer would be sitting along the way. Both turn red
-       where you are going to hit something. They switch separately — <b>Path</b> for the
-       lines, <b>Box</b> for the footprints — so you can drop to the boxes alone, then to
-       nothing at all once you can see it in your head. That is the point of the exercise.
-       <b>Talk</b> silences the instructor's written calls the same way.</p>
+       where you are going to hit something. Tap the <b>⚙</b> at the top to switch them:
+       <b>Path</b> for the lines, <b>Box</b> for the footprints — so you can drop to the boxes
+       alone, then to nothing at all once you can see it in your head. That is the point of the
+       exercise. <b>Talk</b> silences the instructor's written calls the same way.</p>
+    <h3>Room to see</h3>
+    <p>On a phone the control deck eats the bottom third of the yard. Turn on <b>Float</b> in
+       the <b>⚙</b> menu and the wheel and pedals lift off the deck and sit over the view
+       instead, so the yard runs the full height of the screen. The wheel there is a real one:
+       drag it round and it stays where you left it, double-tap it to straighten out.
+       <b>Cab</b> goes further and swaps forward and reverse for a gas pedal, a brake and an
+       R/N/D shifter.</p>
     <div class="crow"><button class="go" data-close>Got it</button></div>
   </div>
 </div>

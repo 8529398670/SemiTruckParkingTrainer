@@ -35,6 +35,14 @@
       gas: $('pGas'), brake: $('pBrake')
     }, this.ctl);
 
+    /* the floating overlay: the cab's wheel plus the deck's hold-to-move
+       forward and reverse, so nothing sits under the yard at all */
+    this.el = { cabGauge: $('cabGauge'), ovlWheel: $('ovlWheel'), ovlGauge: $('ovlGauge') };
+    S.bindWheel(this.el.ovlWheel, this.ctl);
+    this.ctl.holdBtn($('ovlFwd'), 1);
+    this.ctl.holdBtn($('ovlRev'), -1);
+    on($('ovlCenter'), 'click', () => this.ctl.setSteer(0));
+
     this.ctl.onLook = dx => {
       this.headYaw = U.clamp(this.headYaw + dx * 0.0042, -U.rad(155), U.rad(155));
     };
@@ -105,6 +113,16 @@
     document.querySelectorAll('.modal').forEach(m => m.classList.remove('on'));
   };
 
+  /* --------------------------------------------------- gear popover */
+  /** the five drive-time toggles, out of the deck and behind one icon */
+  App.quick = function (open) {
+    const pop = $('quickPop'), gear = $('btnQuick');
+    if (open == null) open = !pop.classList.contains('on');
+    pop.classList.toggle('on', open);
+    gear.classList.toggle('on', open);
+    gear.setAttribute('aria-expanded', open ? 'true' : 'false');
+  };
+
   /* -------------------------------------------------------------- brief */
   App.openBrief = function (id) {
     const sc = S.scen.get(id);
@@ -143,6 +161,7 @@
     this.headYaw = 0;
     this.ctl.throttle = this.ctl.braking = false;
     this.cab.syncGear();
+    this.quick(false);
     this.closeModals();
     this.show('game');
     $('hudLevel').textContent = sc.free ? sc.name : 'L' + sc.n + ' · ' + sc.name;
@@ -168,6 +187,7 @@
     if (this.rend.manual) { this.rend.wide = true; this.rend.fit(sc.bounds, 3); }
     this.mode = 'demo';
     this.run = { time: 0, pull: 0, hit: 0, started: false, movedBack: false, lastHit: -9, holding: 0, done: false };
+    this.quick(false);
     this.closeModals();
     this.show('game');
     $('hudLevel').textContent = 'DEMO · ' + sc.name;
@@ -358,9 +378,13 @@
     if (this.view3d()) this.drawCab(dt); else this.drawMap(dt);
     this.ctl.drawWheel();
     const art = V.pose(this.st, R).art;
+    // each of these bails out on its own when its canvas is hidden, so the
+    // three control schemes need no branching here
     this.ctl.drawGauge(art, this.st.jack);
-    this.ctl.drawGauge(art, this.st.jack, $('cabGauge'));
+    this.ctl.drawGauge(art, this.st.jack, this.el.cabGauge);
+    this.ctl.drawGauge(art, this.st.jack, this.el.ovlGauge);
     this.cab.draw(this.ctl.hint);
+    S.drawWheel(this.el.ovlWheel, this.ctl, this.ctl.hint);
     this.cab.syncGear();
   };
 
@@ -443,6 +467,9 @@
     }
     document.body.classList.toggle('view3d', !!s.driverView);
     document.body.classList.toggle('cabctl', !!s.cabControls);
+    // the cab set is already a floating overlay, so it simply wins: turning
+    // both on is not two layers of controls, it is the fuller of the two
+    document.body.classList.toggle('ovlctl', !!s.overlayCtl && !s.cabControls);
     this.ctl.scheme = s.cabControls ? 'cab' : 'deck';
     this.ctl.dragMode = s.driverView ? 'look' : 'pan';
     if (!s.cabControls) { this.ctl.throttle = false; this.ctl.braking = false; }
@@ -482,8 +509,18 @@
     on($('btnDemo'), 'click', () => self.startDemo(self.pendingId));
     on($('btnBriefClose'), 'click', () => self.closeModals());
 
+    on($('btnQuick'), 'click', () => self.quick());
+    // anywhere else — including the yard itself — puts it away again
+    document.addEventListener('pointerdown', e => {
+      const pop = $('quickPop');
+      if (!pop.classList.contains('on')) return;
+      if (pop.contains(e.target) || $('btnQuick').contains(e.target)) return;
+      self.quick(false);
+    });
+
     on($('btnPause'), 'click', () => {
       if (self.mode === 'demo' || self.mode === 'done-demo') { self.stopDemo(); return; }
+      self.quick(false);
       self.modal('pause', true);
       self.pausedMode = self.mode;
       self.mode = 'paused';
@@ -493,7 +530,16 @@
     on($('btnQuit'), 'click', () => { self.closeModals(); self.mode = 'menu'; self.show('menu'); });
 
     on($('btnRetry'), 'click', () => self.start(self.sc.id));
-    on($('btnNext'), 'click', () => { if (self.nextId) self.openBrief(self.nextId); self.show('menu'); });
+    on($('btnNext'), 'click', () => {
+      // openBrief only raises the brief; the result card is still up and, being
+      // later in the DOM at the same z-index, would sit right on top of it —
+      // which looked exactly like the button doing nothing
+      const id = self.nextId;
+      self.closeModals();
+      self.mode = 'menu';
+      self.show('menu');
+      if (id) self.openBrief(id);
+    });
     on($('btnMenu'), 'click', () => { self.closeModals(); self.mode = 'menu'; self.show('menu'); });
 
     document.querySelectorAll('[data-close]').forEach(b =>
@@ -501,7 +547,7 @@
 
     window.addEventListener('keydown', e => {
       if (e.key === 'r' && self.sc && self.mode === 'drive') self.start(self.sc.id);
-      if (e.key === 'Escape') self.closeModals();
+      if (e.key === 'Escape') { self.quick(false); self.closeModals(); }
     });
   };
 

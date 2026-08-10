@@ -129,6 +129,44 @@ button.wide:active { background: var(--panel2); }
   padding: 4px 7px; font-size: 12px; font-variant-numeric: tabular-nums; display: flex; gap: 3px;
 }
 .chip i { font-style: normal; color: var(--dim); }
+.topbar .icon.gear { font-size: 17px; line-height: 1; }
+.topbar .icon.gear.on { background: var(--blue); color: #06212f; border-color: var(--blue); }
+
+/* ---- gear popover: the drive-time toggles, one icon instead of two rows ---- */
+.quick {
+  position: absolute; z-index: 12; display: none; flex-direction: column; gap: 4px;
+  top: calc(var(--safe-t) + 50px); left: 8px; width: 232px; max-width: calc(100% - 16px);
+  max-height: calc(100% - var(--safe-t) - 62px); overflow-y: auto;
+  padding: 8px; border-radius: 15px;
+  background: rgba(18, 22, 28, .97); border: 1px solid var(--line);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, .6);
+}
+.quick.on { display: flex; }
+.qhead {
+  font-size: 9.5px; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--dim); padding: 4px 4px 2px;
+}
+.qhead + .qopt { margin-top: 0; }
+.qopt {
+  display: flex; align-items: center; gap: 9px; width: 100%; text-align: left;
+  padding: 8px 10px; border-radius: 11px; background: var(--panel2);
+  border: 1px solid var(--line);
+}
+.qopt:active { filter: brightness(1.25); }
+.qopt b { flex: 0 0 40px; font-size: 13px; font-weight: 700; }
+.qopt i { flex: 1; min-width: 0; font-style: normal; font-size: 11px; line-height: 1.25; color: var(--dim); }
+.qopt .sw {
+  flex: 0 0 auto; position: relative; width: 30px; height: 18px; border-radius: 9px;
+  background: #2c333c; transition: background .15s;
+}
+.qopt .sw::after {
+  content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+  border-radius: 50%; background: #737d89; transition: left .15s, background .15s;
+}
+.qopt.on { border-color: rgba(61, 220, 132, .4); }
+.qopt.on b { color: var(--good); }
+.qopt.on .sw { background: rgba(61, 220, 132, .35); }
+.qopt.on .sw::after { left: 14px; background: var(--good); }
 
 .readouts {
   position: absolute; top: calc(var(--safe-t) + 52px); right: 10px;
@@ -165,14 +203,15 @@ body.demo .deck { display: none; }
 .deckrow { display: flex; align-items: center; gap: 10px; }
 .gauge { width: 74px; height: 42px; flex: 0 0 auto; }
 .wheelcv { width: 46px; height: 46px; flex: 0 0 auto; }
-/* five toggles is more than a narrow phone fits in one row, so let them wrap
-   rather than squeezing the gauges */
-.tgls { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 5px; margin-left: auto; }
-.tg {
-  padding: 8px 9px; border-radius: 10px; font-size: 11.5px; font-weight: 600;
+/* the toggles used to live here and wrapped onto a second row on a narrow
+   phone; they are behind the topbar gear now, which leaves this row to the
+   instruments and gives CENTRE the space the third pedal column was using */
+.ctrbtn {
+  margin-left: auto; padding: 11px 16px; border-radius: 11px;
+  font-size: 12px; font-weight: 700; letter-spacing: .04em;
   background: var(--panel2); border: 1px solid var(--line); color: var(--dim);
 }
-.tg.on { color: #06212f; background: var(--blue); border-color: var(--blue); }
+.ctrbtn:active { filter: brightness(1.3); }
 
 .steerwrap { display: flex; align-items: center; gap: 8px; }
 .steerwrap .side { font-size: 12px; font-weight: 700; color: var(--dim); width: 12px; text-align: center; }
@@ -204,14 +243,13 @@ body.demo .deck { display: none; }
   box-shadow: 0 0 10px rgba(61, 220, 132, .7); display: none;
 }
 
-.pedals { display: grid; grid-template-columns: 1fr .85fr 1.35fr; gap: 8px; }
+.pedals { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
 .pedal {
   padding: 15px 6px; border-radius: 14px; font-size: 13px; font-weight: 800;
   letter-spacing: .04em; border: 1px solid var(--line); background: var(--panel2);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
   line-height: 1.1; touch-action: none;
 }
-.pedal small { font-weight: 600; font-size: 10px; color: var(--dim); letter-spacing: 0; }
 .pedal.fwd { background: #24303a; color: #b9d4e6; }
 .pedal.rev { background: #2d2118; color: #ffc98a; border-color: #4a3524; }
 .pedal.held { filter: brightness(1.5); transform: scale(.985); }
@@ -266,6 +304,15 @@ body.demo .deck { display: none; }
 /* wider screens: keep the phone shape, it is a phone game */
 @media (min-width: 760px) and (min-height: 600px) {
   #screen-game { max-width: 520px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+}
+/* the gear made the top bar three icons wide; claw back the room it cost the
+   level name on a narrow phone rather than ellipsising it away */
+@media (max-width: 400px) {
+  .topbar { gap: 6px; padding-left: 8px; padding-right: 8px; }
+  .topbar .icon { width: 33px; height: 33px; }
+  .topbar .icon.vw { padding: 0 7px; }
+  .chips { gap: 4px; }
+  .chip { padding: 4px 6px; font-size: 11.5px; }
 }
 @media (max-height: 620px) {
   .deck { padding-top: 6px; gap: 6px; }
@@ -322,6 +369,52 @@ body.demo .cab { display: none; }
 .pdl.brake.held { background: linear-gradient(180deg, #c33, #8b1f20); color: #fff; }
 .pdl.gas.held { background: linear-gradient(180deg, #35b46c, #1d7a46); color: #04220f; }
 
+/* =================================================== FLOATING OVERLAY
+   The simple controls with the deck taken out from under them: the yard runs
+   the whole height of the screen and the wheel and buttons sit on top of it.
+   Same widgets as the cab set, minus the shifter and the gas/brake. */
+.ovl {
+  position: absolute; left: 0; right: 0; bottom: 0; display: none;
+  align-items: flex-end; gap: 8px; touch-action: none; user-select: none;
+  padding: 0 8px calc(var(--safe-b) + 8px);
+  /* the whole point is that the yard is still there underneath, so only the
+     controls themselves take the touch — the gaps between them pan the view */
+  pointer-events: none;
+}
+.ovlwheel, .ovlgauge, .ovlctr, .opdl { pointer-events: auto; }
+body.ovlctl .ovl { display: flex; }
+body.ovlctl .deck { display: none; }
+body.ovlctl .coach { bottom: 132px; }
+body.demo .ovl { display: none; }
+
+.ovlwheel {
+  width: 122px; height: 122px; flex: 0 0 auto; touch-action: none;
+  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .55));
+}
+.ovlmid { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.ovlgauge {
+  width: 66px; height: 36px;
+  background: rgba(14, 17, 22, .78); border: 1px solid var(--line); border-radius: 9px;
+}
+.ovlctr {
+  width: 66px; padding: 8px 0; border-radius: 9px; font-size: 10.5px; font-weight: 800;
+  letter-spacing: .05em; color: var(--dim);
+  background: rgba(23, 27, 34, .85); border: 1px solid var(--line);
+}
+.ovlctr:active { filter: brightness(1.35); }
+
+.ovlpedals { margin-left: auto; display: flex; flex-direction: column; gap: 7px; }
+.opdl {
+  width: 108px; padding: 15px 4px; border-radius: 13px;
+  font-size: 12px; font-weight: 800; letter-spacing: .05em; touch-action: none;
+  border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
+}
+.opdl.fwd { background: rgba(36, 48, 58, .92); color: #b9d4e6; }
+.opdl.rev { background: rgba(45, 33, 24, .92); color: #ffc98a; border-color: #4a3524; }
+.opdl.held { filter: brightness(1.5); transform: translateY(2px); }
+.opdl.fwd.held { background: #4c8fbf; color: #04202f; }
+.opdl.rev.held { background: var(--warn); color: #241703; }
+
 /* driver view: readouts move clear of the mirrors */
 body.view3d .readouts {
   top: calc(var(--safe-t) + 50px); left: 8px; right: 8px;
@@ -334,4 +427,7 @@ body.view3d .ro b { font-size: 13.5px; }
   .cabwheel { width: 116px; height: 116px; }
   .pdl { height: 96px; }
   body.cabctl .coach { bottom: 136px; }
+  .ovlwheel { width: 106px; height: 106px; }
+  .opdl { padding: 12px 4px; }
+  body.ovlctl .coach { bottom: 116px; }
 }

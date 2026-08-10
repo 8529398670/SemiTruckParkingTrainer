@@ -64,12 +64,21 @@ setting (or the **CAB** button): out of the windscreen from the seat, with both
 west-coast mirrors and the projected path drawn on the ground as
 reversing-camera rails. It is not the main way to play.
 
-## Two control schemes
+## Three control schemes
 
 | | Steer | Move | Stop |
 |---|---|---|---|
 | **Deck** (default) | drag the wheel bar; it stays where you leave it | hold **FORWARD** / **REVERSE** | let go |
-| **Cab** | turn the steering wheel — grab it anywhere and slide out for finer control | shift **R**/**N**/**D**, then the **GAS** pedal | the **BRAKE** pedal |
+| **Float** | turn a real steering wheel — grab it anywhere and slide out for finer control | hold **FORWARD** / **REVERSE** | let go |
+| **Cab** | the same wheel | shift **R**/**N**/**D**, then the **GAS** pedal | the **BRAKE** pedal |
+
+The deck sits *below* the yard and eats the bottom third of a phone screen.
+**Float** (⚙ menu, or *Overlay controls* in settings) lifts the wheel and the
+two buttons off it and stands them **over** the view instead, so the yard runs
+the full height of the display; the gaps between the controls still pan and
+pinch the map. **Cab** does the same thing and goes further, swapping
+forward/reverse for a gas pedal, a brake and a shifter — turn both on and Cab
+wins.
 
 Cab controls behave like the real thing: in gear with your foot off the gas the
 truck **idles forward at walking pace**, so you feather the brake instead of
@@ -78,16 +87,20 @@ are identical whether you creep or roll.
 
 | Action | Touch | Keyboard |
 |---|---|---|
-| Steer | wheel bar, or the cab wheel | `A` / `D` or `←` / `→` |
-| Reverse / Forward (deck) | hold a pedal | hold `S` / `W` |
+| Steer | wheel bar, or the wheel | `A` / `D` or `←` / `→` |
+| Reverse / Forward (deck, float) | hold a button | hold `S` / `W` |
 | Gas / brake (cab) | the pedals | `W` / `S` |
 | Shift R / N / D (cab) | the shifter | `1` / `2` / `3` |
-| Centre the wheel | **CENTRE**, or double-tap the cab wheel | `Space` |
+| Centre the wheel | **CENTRE**, or double-tap the wheel | `Space` |
 | Pan / zoom | drag / pinch the view | scroll wheel |
 | Whole yard, north-up | double-tap, again to go back | — |
+| Training aids on/off | the **⚙** in the top bar | — |
 | Restart | pause menu | `R` |
 
 ## The training aids
+
+All five live behind the **⚙** in the top bar, so they are one tap away mid-back
+without a row of buttons parked across the controls.
 
 The projection rolls the vehicle model forward over the next ~17 m *holding the
 wheel exactly where it is now*. It is the aid that actually teaches — you learn
@@ -105,7 +118,8 @@ The rest:
 
 - **Line** — the ideal path the tandems should follow into the hole, plus a
   ghost rig on the setup mark showing where to begin the back.
-- **Hint** — a green marker on the wheel bar showing where the wheel wants to be.
+- **Hint** — a green marker showing where the wheel wants to be: on the bar in
+  the deck scheme, on the rim of the wheel in the other two.
 - **Talk** — the instructor's written calls across the bottom of the screen
   ("More RIGHT wheel", "Angle is running away — pull FORWARD"), and the
   head-turn reminder in the driver's view. Off, you back on the gauges alone.
