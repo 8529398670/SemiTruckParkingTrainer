@@ -34,6 +34,7 @@
     this.cam = { x: 0, y: -12, z: 7, tx: 0, ty: -12, tz: 7, rot: Math.PI / 2 };
     this.W = 0; this.H = 0; this.dpr = 1;
     this.follow = true;
+    this.lead = 0;            // how far ahead of the rig the camera is sitting
     this.manual = false;      // player drives the camera; never move it for them
     this.blotches = null;
     this.C = DAY;
@@ -62,6 +63,7 @@
 
   Renderer.prototype.setScene = function (sc) {
     this.C = sc.night ? NIGHT : DAY;
+    this.lead = 0;
     // deterministic asphalt mottling so the yard does not look like paper
     const b = sc.bounds, out = [], far = [];
     let seed = 20240917;
@@ -121,13 +123,17 @@
       const wTail = gear < 0 ? 0.6 : 0.35;
       c.tx = p.tail.x * wTail + p.tractor.cx * (1 - wTail);
       c.ty = p.tail.y * wTail + p.tractor.cy * (1 - wTail);
-      // lead the camera the way the rig is going, so the space you are backing
-      // into sits in front of you rather than off the bottom of the screen
+      // Lead the camera the way the rig is going, so the space you are backing
+      // into sits in front of you rather than off the bottom of the screen.
+      // Eased, not switched: forward and reverse want the lead 12 m apart, and
+      // snapping between them threw the whole yard across the screen every
+      // time a pedal went down or came up.
       if (gear) {
-        const lead = gear < 0 ? -7 : 5;
-        c.tx += Math.cos(p.tractor.a) * lead;
-        c.ty += Math.sin(p.tractor.a) * lead;
+        const want = gear < 0 ? -7 : 5;
+        this.lead += (want - this.lead) * (1 - Math.pow(0.5, dt));
       }
+      c.tx += Math.cos(p.tractor.a) * this.lead;
+      c.ty += Math.sin(p.tractor.a) * this.lead;
       if (sc && !this.userZoom) {
         const d = U.dist(p.tail.x, p.tail.y, sc.target.x, sc.target.y);
         c.tz = U.clamp(Math.min(this.W, this.H) / Math.max(30, d * 1.3 + 18), 4.0, 9.5);

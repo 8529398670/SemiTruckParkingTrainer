@@ -66,6 +66,12 @@
       }
     };
 
+    // iOS Safari pinch-zooms the whole page no matter what touch-action or the
+    // viewport meta say, and the only thing that stops it is refusing the
+    // gesture events.  The yard has its own pinch; the page must never scale.
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev =>
+      document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+
     this.buildMenu();
     this.bindUi();
     this.applySettings();
@@ -158,6 +164,7 @@
     this.demo = null;
     this.mode = 'drive';
     this.flash = 0;
+    this.dir = 1;
     this.headYaw = 0;
     this.ctl.throttle = this.ctl.braking = false;
     this.cab.syncGear();
@@ -282,7 +289,13 @@
       started: run.started
     });
 
-    this.rend.track(pose, dt, this.ctl.gear || (st.v < -0.1 ? -1 : 1), sc);
+    // Which way the rig is travelling, held over while it is stopped.  Letting
+    // this fall back to "forward" the instant a pedal came up meant every
+    // release mid-back re-aimed the camera 12 m the other way.
+    if (this.ctl.gear) this.dir = this.ctl.gear;
+    else if (st.v < -0.1) this.dir = -1;
+    else if (st.v > 0.1) this.dir = 1;
+    this.rend.track(pose, dt, this.dir, sc);
     this.syncReadouts(m, pose);
     if (this.flash > 0) this.flash -= dt;
   };
@@ -470,6 +483,7 @@
     // the cab set is already a floating overlay, so it simply wins: turning
     // both on is not two layers of controls, it is the fuller of the two
     document.body.classList.toggle('ovlctl', !!s.overlayCtl && !s.cabControls);
+    document.body.classList.toggle('swapctl', !!s.swapCtl);
     this.ctl.scheme = s.cabControls ? 'cab' : 'deck';
     this.ctl.dragMode = s.driverView ? 'look' : 'pan';
     if (!s.cabControls) { this.ctl.throttle = false; this.ctl.braking = false; }

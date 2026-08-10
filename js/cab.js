@@ -24,6 +24,7 @@
     };
     cv.addEventListener('pointerdown', e => {
       // start the drag first: losing capture must not cost you the wheel
+      if (!drag) ctl.busy++;
       drag = { prev: angleAt(e), acc: 0, from: ctl.steer, id: e.pointerId, moved: 0 };
       try { cv.setPointerCapture(e.pointerId); } catch (_) { }
       e.preventDefault();
@@ -40,6 +41,7 @@
       if (drag.moved < 0.05 && Date.now() - lastTap < 320) ctl.setSteer(0);  // double tap centres
       lastTap = Date.now();
       drag = null;
+      ctl.busy = Math.max(0, ctl.busy - 1);
       try { cv.releasePointerCapture(e.pointerId); } catch (_) { }
     };
     cv.addEventListener('pointerup', end);
@@ -63,8 +65,15 @@
 
     /* ---- pedals ---- */
     const pedal = (node, key) => {
-      const on = e => { ctl[key] = true; node.classList.add('held'); e.preventDefault(); };
-      const off = () => { ctl[key] = false; node.classList.remove('held'); };
+      let held = false;
+      const on = e => {
+        if (!held) { held = true; ctl.busy++; }
+        ctl[key] = true; node.classList.add('held'); e.preventDefault();
+      };
+      const off = () => {
+        if (held) { held = false; ctl.busy = Math.max(0, ctl.busy - 1); }
+        ctl[key] = false; node.classList.remove('held');
+      };
       node.addEventListener('pointerdown', on);
       node.addEventListener('pointerup', off);
       node.addEventListener('pointerleave', off);

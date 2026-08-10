@@ -377,11 +377,12 @@ body.demo .cab { display: none; }
   position: absolute; left: 0; right: 0; bottom: 0; display: none;
   align-items: flex-end; gap: 8px; touch-action: none; user-select: none;
   padding: 0 8px calc(var(--safe-b) + 8px);
-  /* the whole point is that the yard is still there underneath, so only the
-     controls themselves take the touch — the gaps between them pan the view */
-  pointer-events: none;
+  /* The band swallows touches across its whole width, gaps included.  Letting
+     them fall through to the yard read as the view sliding and zooming under
+     your own thumbs: this is where they rest, so a near-miss on a button was
+     a pan, two near-misses were a pinch and a stray tap-tap was a jump to the
+     wide view.  The deck it replaced was opaque for the same reason. */
 }
-.ovlwheel, .ovlgauge, .ovlctr, .opdl { pointer-events: auto; }
 body.ovlctl .ovl { display: flex; }
 body.ovlctl .deck { display: none; }
 body.ovlctl .coach { bottom: 132px; }
@@ -414,6 +415,11 @@ body.demo .ovl { display: none; }
 .opdl.held { filter: brightness(1.5); transform: translateY(2px); }
 .opdl.fwd.held { background: #4c8fbf; color: #04202f; }
 .opdl.rev.held { background: var(--warn); color: #241703; }
+
+/* wheel on the right, forward and reverse on the left — the auto margin that
+   pins the buttons to their edge has to flip with them */
+body.swapctl .ovl, body.swapctl .cab { flex-direction: row-reverse; }
+body.swapctl .ovlpedals, body.swapctl .cabpedals { margin-left: 0; margin-right: auto; }
 
 /* driver view: readouts move clear of the mirrors */
 body.view3d .readouts {

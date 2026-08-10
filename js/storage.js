@@ -19,6 +19,7 @@
       mirrors: true,               // west-coast mirrors in the driver's view
       overlayCtl: false,           // float wheel + forward/reverse over the yard
       cabControls: false,          // wheel + gas + brake overlay
+      swapCtl: false,              // wheel on the right, pedals on the left
       imperial: false,
       unlockAll: false
     }

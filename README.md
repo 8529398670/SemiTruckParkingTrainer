@@ -51,6 +51,11 @@ alone. The camera pulls back for the long drive and closes in for the last few
 metres, and leads the way you are travelling so the space you are backing into
 is on screen rather than off the bottom of it.
 
+That lead is eased rather than switched, and the direction it uses is held over
+while the rig is stopped. Forward and reverse want it 12 m apart, so flipping it
+the moment a button went down — or the moment one came *up* mid-back — threw the
+whole yard across the screen.
+
 - **Double-tap** pulls back to the whole yard, and again to zoom back in.
 - **Manual camera** in settings stops all of that: the view never pans or
   zooms on its own, only when you drag or pinch it. Double-tap still toggles
@@ -78,7 +83,15 @@ two buttons off it and stands them **over** the view instead, so the yard runs
 the full height of the display; the gaps between the controls still pan and
 pinch the map. **Cab** does the same thing and goes further, swapping
 forward/reverse for a gas pedal, a brake and a shifter — turn both on and Cab
-wins.
+wins. **Swap control sides** mirrors either overlay: wheel on the right,
+forward and reverse on the left.
+
+Both overlays are opaque to touch across their whole width, gaps included. The
+yard is still drawn underneath, but it does not take a finger there — the band
+is where your thumbs live, and a touch falling through it reads as the view
+sliding out from under you. Pan and pinch the map above the controls. Nothing
+you do to the rig itself ever moves the camera by hand: while a wheel or a
+button is held, the yard ignores drags, pinches and double-taps outright.
 
 Cab controls behave like the real thing: in gear with your foot off the gas the
 truck **idles forward at walking pace**, so you feather the brake instead of

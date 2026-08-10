@@ -11,6 +11,7 @@
     this.throttle = false;   // cab scheme: gas pedal down
     this.braking = false;    // cab scheme: brake pedal down
     this.hint = null;        // -1..1 recommended position, or null
+    this.busy = 0;           // controls currently under a finger
     this.keys = {};
     this.onGear = null;
     this.dragMode = 'pan';   // 'look' while the driver view is up
@@ -40,12 +41,15 @@
       self.setSteer(U.clamp(1 - t * 2, -1, 1));
     };
     const down = e => {
-      dragging = true;
+      if (!dragging) { dragging = true; self.busy++; }
       try { self.bar.setPointerCapture(e.pointerId); } catch (_) { }
       setFromX(e.clientX); e.preventDefault();
     };
     const move = e => { if (dragging) { setFromX(e.clientX); e.preventDefault(); } };
-    const up = e => { dragging = false; try { self.bar.releasePointerCapture(e.pointerId); } catch (_) { } };
+    const up = e => {
+      if (dragging) { dragging = false; self.busy = Math.max(0, self.busy - 1); }
+      try { self.bar.releasePointerCapture(e.pointerId); } catch (_) { }
+    };
     self.bar.addEventListener('pointerdown', down);
     self.bar.addEventListener('pointermove', move);
     self.bar.addEventListener('pointerup', up);
@@ -85,10 +89,14 @@
       }
     });
 
-    /* ---- canvas: drag to pan, pinch to zoom, double tap to re-fit ---- */
+    /* ---- canvas: drag to pan, pinch to zoom, double tap to re-fit ----
+       Every one of these only ever fires for a finger that came down on the
+       yard itself and while no control is being worked, so driving the rig
+       can never move the view out from under you. */
     const cv = el.canvas, pts = new Map();
-    let lastMid = null, lastDist = 0, lastTap = 0, moved = 0;
+    let lastDist = 0, lastTap = 0, moved = 0;
     cv.addEventListener('pointerdown', e => {
+      if (self.busy) return;              // a wheel or a pedal has a thumb on it
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       moved = 0;
       try { cv.setPointerCapture(e.pointerId); } catch (_) { }
@@ -102,6 +110,8 @@
       if (arr.length === 1) {
         const dx = e.clientX - prev.x, dy = e.clientY - prev.y;
         moved += Math.abs(dx) + Math.abs(dy);
+        // grabbing a control mid-drag ends the drag rather than dragging on
+        if (self.busy) return;
         if (moved > 8) {
           if (self.dragMode === 'look') {
             if (self.onLook) self.onLook(dx, dy);
@@ -112,14 +122,15 @@
         }
       } else if (arr.length === 2) {
         const d = Math.hypot(arr[0].x - arr[1].x, arr[0].y - arr[1].y);
+        if (self.busy) { lastDist = 0; return; }
         if (lastDist) { cam.tz = cam.z = U.clamp(cam.z * (d / lastDist), 2.2, 26); self.rend.userZoom = true; }
         lastDist = d;
       }
     });
     const endPtr = e => {
-      pts.delete(e.pointerId);
+      if (!pts.delete(e.pointerId)) return;      // never one of ours
       if (pts.size < 2) lastDist = 0;
-      if (moved < 8) {
+      if (moved < 8 && !self.busy) {
         const now = Date.now();
         if (now - lastTap < 300) {
           if (!self.rend.manual) { self.rend.follow = true; self.rend.userZoom = false; }
@@ -144,8 +155,16 @@
    */
   Controls.prototype.holdBtn = function (node, g) {
     const self = this;
-    const on = e => { self.setGear(g); node.classList.add('held'); e.preventDefault(); };
-    const off = () => { if (self.gear === g) self.setGear(0); node.classList.remove('held'); };
+    let held = false;                     // pointerup and pointerleave both fire
+    const on = e => {
+      if (!held) { held = true; self.busy++; }
+      self.setGear(g); node.classList.add('held'); e.preventDefault();
+    };
+    const off = () => {
+      if (held) { held = false; self.busy = Math.max(0, self.busy - 1); }
+      if (self.gear === g) self.setGear(0);
+      node.classList.remove('held');
+    };
     node.addEventListener('pointerdown', on);
     node.addEventListener('pointerup', off);
     node.addEventListener('pointerleave', off);
