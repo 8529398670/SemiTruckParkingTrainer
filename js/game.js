@@ -130,6 +130,11 @@
   };
 
   /* -------------------------------------------------------------- brief */
+  /** Par times were written against the stock crawl.  A gentler feel is the
+      same drive on a slower clock, so give it proportionally longer rather
+      than putting the third star out of reach. */
+  App.parTime = function (sc) { return sc.par.time / R.feel.spd; };
+
   App.openBrief = function (id) {
     const sc = S.scen.get(id);
     this.pendingId = id;
@@ -138,7 +143,7 @@
     $('briefText').textContent = sc.brief;
     $('briefTips').innerHTML = sc.tips.map(t => '<li>' + t + '</li>').join('');
     $('briefPar').textContent = sc.free ? 'Free practice — nothing is scored.'
-      : 'Par: ' + U.fmtTime(sc.par.time) + ' · ' + sc.par.pull + ' pull-up' + (sc.par.pull === 1 ? '' : 's') + ' · no contact';
+      : 'Par: ' + U.fmtTime(this.parTime(sc)) + ' · ' + sc.par.pull + ' pull-up' + (sc.par.pull === 1 ? '' : 's') + ' · no contact';
     this.modal('brief', true);
   };
 
@@ -183,7 +188,9 @@
     this.rend.manual = !!S.store.settings.manualCam;
     this.rend.follow = !this.rend.manual;
     this.rend.userZoom = this.rend.manual;
-    const d = S.pilot.demo(sc);
+    // the pilot is pure pursuit tuned for the stock rig; on a slow wheel it
+    // lags its own commands and wanders, so the textbook run always runs stock
+    const d = S.pilot.demo(sc, V.baseRig());
     this.demo = { frames: d.frames, i: 0 };
     this.st = V.copy(d.frames[0]);
     this.rend.wide = false;
@@ -272,8 +279,11 @@
 
     /* instructor */
     this.hint = sc.guide ? S.pilot.steer(st, sc.guide, R) : null;
+    // the hint is an angle but it is drawn at an INPUT position on the bar and
+    // the rim, so it has to come back through the feel curve or it points at
+    // the wrong place on every setting but Road
     this.ctl.hint = (set.hint && this.hint && S.pilot.onLine(this.hint) && this.ctl.gear <= 0)
-      ? this.hint.steer / R.maxSteer : null;
+      ? V.uncurve(this.hint.steer / R.maxSteer) : null;
     this.ctl.render();
 
     /* scoring / completion */
@@ -311,9 +321,10 @@
       run.done = false; run.holding = -3; this.mode = 'drive';
       return;
     }
+    const par = this.parTime(sc);
     let stars = 1;
     if (run.hit === 0) stars++;
-    if (run.hit === 0 && run.pull <= sc.par.pull && run.time <= sc.par.time) stars++;
+    if (run.hit === 0 && run.pull <= sc.par.pull && run.time <= par) stars++;
     const stats = { time: Math.round(run.time * 10) / 10, pull: run.pull, hit: run.hit };
     S.store.record(sc.id, stars, stats);
     this.buildMenu();
@@ -322,7 +333,7 @@
     $('resStars').innerHTML = [1, 2, 3].map(n => '<em class="' + (stars >= n ? 'on' : '') + '">★</em>').join('');
     $('resTitle').textContent = stars === 3 ? 'Textbook.' : stars === 2 ? 'In the hole.' : 'Parked — but scruffy.';
     $('resStats').innerHTML =
-      row('Time', U.fmtTime(run.time), run.time <= sc.par.time) +
+      row('Time', U.fmtTime(run.time), run.time <= par) +
       row('Pull-ups', run.pull, run.pull <= sc.par.pull) +
       row('Contacts', run.hit, run.hit === 0) +
       row('Off centre', U.fmtLen(Math.abs(m.lat), imp), true) +
@@ -468,6 +479,10 @@
   App.applySettings = function () {
     const s = S.store.settings;
     document.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', !!s[b.dataset.t]));
+    // pickers: one button per value, the matching one lights up
+    document.querySelectorAll('[data-s]').forEach(b =>
+      b.classList.toggle('on', s[b.dataset.s] === b.dataset.v));
+    V.feel(s.feel);                  // before anything reads a speed off the rig
     // toggling this mid-level takes effect at once, either way — but only on
     // the toggle, so that any other setting change leaves a camera the player
     // has already panned exactly where they put it
@@ -505,6 +520,15 @@
         S.store.save();
         self.applySettings();
         if (k === 'unlockAll') self.buildMenu();
+      });
+    });
+
+    /* the same wiring for a setting that is a choice rather than a switch */
+    document.querySelectorAll('[data-s]').forEach(b => {
+      on(b, 'click', () => {
+        S.store.settings[b.dataset.s] = b.dataset.v;
+        S.store.save();
+        self.applySettings();
       });
     });
 

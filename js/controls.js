@@ -27,7 +27,9 @@
     this.steer = U.clamp(v, -1, 1);
     this.render();
   };
-  Controls.prototype.rad = function () { return this.steer * R.maxSteer; };
+  /* The one place every input path turns into an angle — the deck bar, both
+     wheels and the keyboard all land here, so the feel curve goes on once. */
+  Controls.prototype.rad = function () { return S.veh.curve(this.steer) * R.maxSteer; };
 
   Controls.prototype.bind = function (el) {
     const self = this;

@@ -22,6 +22,7 @@
       cabControls: false,          // wheel + gas + brake overlay
       swapCtl: false,              // wheel on the right, pedals on the left
       swapPedals: false,           // deck: reverse on the left, forward on the right
+      feel: 'yard',                // control feel: 'student' | 'yard' | 'road'
       imperial: false,
       unlockAll: false
     }

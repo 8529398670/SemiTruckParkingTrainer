@@ -38,6 +38,55 @@
   RIG.totalLen = RIG.tFront + RIG.L1 - RIG.M + RIG.trTail;
   S.RIG = RIG;
 
+  /* ------------------------------------------------------------ the feel
+   * Stock is a quick wheel on a quick truck: the road wheels reach full lock
+   * in 0.42 s and the crawl is 4.5 mph, which is faster than a yard back
+   * really goes.  The three presets slow the clock down without shrinking the
+   * turning circle, so every yard stays solvable.
+   *
+   * Steering authority per METRE travelled is deliberately held roughly
+   * constant across all three (35 / 36 / 39 deg per metre) — the geometry of
+   * what you can do is unchanged, you just get longer to do it in.
+   */
+  const BASE = {
+    steerRate: RIG.steerRate, vRev: RIG.vRev, vFwd: RIG.vFwd,
+    accel: RIG.accel, decel: RIG.decel
+  };
+
+  const FEEL = {
+    student: { spd: 0.50, rate: 0.45, expo: 2.2 },
+    yard: { spd: 0.70, rate: 0.65, expo: 1.6 },
+    road: { spd: 1.00, rate: 1.00, expo: 1.0 }
+  };
+
+  /** Write a named feel onto the shared RIG.  Everything holds RIG by
+      reference, so this reaches the whole app at once.  Geometry is never
+      touched: trTail, trOver and totalLen above are derived once and would go
+      stale, and a smaller maxSteer would cost turning circle. */
+  function feel(name) {
+    const f = FEEL[name] || FEEL.yard;
+    RIG.steerRate = BASE.steerRate * f.rate;
+    RIG.vRev = BASE.vRev * f.spd;
+    RIG.vFwd = BASE.vFwd * f.spd;
+    // accel scales with the speeds, so the time to reach the crawl is the same
+    // and only the crawl itself is slower — otherwise a slow rig lurches.
+    RIG.accel = BASE.accel * f.spd;
+    RIG.decel = BASE.decel * f.spd;
+    RIG.feel = f;
+    return f;
+  }
+  feel('yard');                   // storage.js loads later; never leave feel unset
+
+  /* Steering curve.  Every backing correction lives inside about 5 degrees,
+     which on a linear bar is a sliver of the travel — so soften the middle
+     while +/-1 still reaches full lock.  A sign-preserving power curve, so the
+     inverse is exact, which is what the instructor's hint mark needs. */
+  function curve(x) { const p = RIG.feel.expo; return Math.sign(x) * Math.pow(Math.abs(x), p); }
+  function uncurve(y) { const p = RIG.feel.expo; return Math.sign(y) * Math.pow(Math.abs(y), 1 / p); }
+
+  /** a copy of the rig at stock feel — the demo pilot is tuned for it */
+  function baseRig() { return Object.assign({}, RIG, BASE, { feel: FEEL.road }); }
+
   function state(x, y, th1, th2) {
     return { x: x, y: y, th1: th1, th2: (th2 === undefined ? th1 : th2), steer: 0, v: 0, jack: false };
   }
@@ -123,5 +172,8 @@
     return null;
   }
 
-  S.veh = { RIG, state, copy, step, advance, pose, fromTandem, hitTest };
+  S.veh = {
+    RIG, state, copy, step, advance, pose, fromTandem, hitTest,
+    FEEL, feel, curve, uncurve, baseRig
+  };
 })();
