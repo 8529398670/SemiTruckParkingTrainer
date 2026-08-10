@@ -35,6 +35,7 @@
       <button class="opt" data-t="guide"><b>Instructor's line</b><i>Draw the ideal path into the hole</i></button>
       <button class="opt" data-t="hint"><b>Steering hints</b><i>Wheel-bar marker showing where the wheel wants to be</i></button>
       <button class="opt" data-t="calls"><b>Instructor's calls</b><i>Written steering and direction prompts on screen</i></button>
+      <button class="opt" data-t="readouts"><b>Readouts</b><i>Distance to dock, off centre and door angle in the top corner</i></button>
       <button class="opt" data-t="setup"><b>Setup mark</b><i>Ghost rig showing where to start the back</i></button>
       <button class="opt" data-t="manualCam"><b>Manual camera</b><i>Never pan or zoom on its own — you drag and pinch the view</i></button>
       <button class="opt" data-t="northUp"><b>North-up map</b><i>Orient the yard to north instead of to the cab's starting direction</i></button>
@@ -43,6 +44,7 @@
       <button class="opt" data-t="overlayCtl"><b>Overlay controls</b><i>Float the wheel and the pedals over the yard instead of a deck below it — the view goes full screen</i></button>
       <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Steering wheel, gas, brake and a shifter, also floating — idles forward in gear</i></button>
       <button class="opt" data-t="swapCtl"><b>Swap control sides</b><i>Steering wheel on the right, forward and reverse on the left</i></button>
+      <button class="opt" data-t="swapPedals"><b>Reverse on the left</b><i>Deck buttons the other way round — reverse left, forward right</i></button>
       <button class="opt" data-t="imperial"><b>Feet</b><i>Show distances in feet instead of metres</i></button>
       <button class="opt" data-t="unlockAll"><b>Unlock everything</b><i>Skip the progression</i></button>
       <button class="opt danger" id="btnReset"><b>Reset progress</b><i>Wipe stars and settings</i></button>
@@ -77,10 +79,12 @@
       <button class="qopt" data-t="guide"><b>Line</b><i>Instructor's line</i><span class="sw"></span></button>
       <button class="qopt" data-t="hint"><b>Hint</b><i>Where the wheel wants to be</i><span class="sw"></span></button>
       <button class="qopt" data-t="calls"><b>Talk</b><i>Instructor's calls</i><span class="sw"></span></button>
+      <button class="qopt" data-t="readouts"><b>Data</b><i>Distance, off centre, angle</i><span class="sw"></span></button>
       <div class="qhead">Controls</div>
       <button class="qopt" data-t="overlayCtl"><b>Float</b><i>Wheel and pedals over the yard</i><span class="sw"></span></button>
       <button class="qopt" data-t="cabControls"><b>Cab</b><i>Wheel, gas, brake and shifter</i><span class="sw"></span></button>
       <button class="qopt" data-t="swapCtl"><b>Swap</b><i>Wheel right, pedals left</i><span class="sw"></span></button>
+      <button class="qopt" data-t="swapPedals"><b>Flip</b><i>Deck: reverse left, forward right</i><span class="sw"></span></button>
     </div>
 
     <div class="readouts">
@@ -115,9 +119,15 @@
         <canvas id="ovlGauge" class="ovlgauge" title="Trailer angle"></canvas>
         <button class="ovlctr" id="ovlCenter">CENTRE</button>
       </div>
+      <!-- shapes, not words: a label here is something an iPhone will try to
+           select out from under the thumb that is holding it down -->
       <div class="ovlpedals">
-        <button class="opdl fwd" id="ovlFwd">FORWARD</button>
-        <button class="opdl rev" id="ovlRev">REVERSE</button>
+        <button class="opdl fwd" id="ovlFwd" aria-label="Forward">
+          <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 22.4 13.2h-6v8.4H7.6v-8.4h-6z"/></svg>
+        </button>
+        <button class="opdl rev" id="ovlRev" aria-label="Reverse">
+          <svg class="ar dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 22.4 13.2h-6v8.4H7.6v-8.4h-6z"/></svg>
+        </button>
       </div>
     </div>
   </div>
@@ -141,8 +151,12 @@
     </div>
 
     <div class="pedals">
-      <button class="pedal fwd" id="pFwd">FORWARD</button>
-      <button class="pedal rev" id="pRev">REVERSE</button>
+      <button class="pedal fwd" id="pFwd" aria-label="Forward">
+        <svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 22.4 13.2h-6v8.4H7.6v-8.4h-6z"/></svg>
+      </button>
+      <button class="pedal rev" id="pRev" aria-label="Reverse">
+        <svg class="ar dn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4 22.4 13.2h-6v8.4H7.6v-8.4h-6z"/></svg>
+      </button>
     </div>
   </div>
 </section>
@@ -185,6 +199,7 @@
       <button class="opt" data-t="guide"><b>Instructor's line</b><i>The ideal path in</i></button>
       <button class="opt" data-t="hint"><b>Steering hints</b><i>Wheel-bar marker</i></button>
       <button class="opt" data-t="calls"><b>Instructor's calls</b><i>Steering and direction text</i></button>
+      <button class="opt" data-t="readouts"><b>Readouts</b><i>Distance, off centre and angle in the corner</i></button>
       <button class="opt" data-t="setup"><b>Setup mark</b><i>Ghost rig at the start point</i></button>
       <button class="opt" data-t="manualCam"><b>Manual camera</b><i>Only your own pan and zoom</i></button>
       <button class="opt" data-t="northUp"><b>North-up map</b><i>Orient to north instead of the cab</i></button>
@@ -193,6 +208,7 @@
       <button class="opt" data-t="overlayCtl"><b>Overlay controls</b><i>Float the wheel and pedals over the yard</i></button>
       <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Wheel, gas and brake</i></button>
       <button class="opt" data-t="swapCtl"><b>Swap control sides</b><i>Wheel right, pedals left</i></button>
+      <button class="opt" data-t="swapPedals"><b>Reverse on the left</b><i>Deck buttons the other way round</i></button>
       <button class="opt" data-t="imperial"><b>Feet</b><i>Imperial distances</i></button>
     </div>
     <div class="crow">
@@ -241,13 +257,21 @@
        to zoom back in. If you would rather the view sat still, switch on <b>Manual camera</b>
        in settings: the yard then moves only when you drag or pinch it, and a double-tap is
        how you get the rig back.</p>
+    <h3>The two big buttons</h3>
+    <p>They are arrows, not words: <b>▲ drives forward, ▼ backs up</b>, and the rig only
+       moves while one is held. The forward one is blue and the reverse one amber, whichever
+       control set you are on. On the deck below the yard they sit side by side, forward
+       left; if you would rather back with your other thumb, <b>Reverse on the left</b> in
+       settings trades their places — the wide half of the row goes across with them.</p>
     <h3>Reading the yard</h3>
     <p>The blue line is where your doors are headed if you hold the wheel exactly where it is,
        and the ghost boxes are where the trailer would be sitting along the way. Both turn red
        where you are going to hit something. Tap the <b>⚙</b> at the top to switch them:
        <b>Path</b> for the lines, <b>Box</b> for the footprints — so you can drop to the boxes
        alone, then to nothing at all once you can see it in your head. That is the point of the
-       exercise. <b>Talk</b> silences the instructor's written calls the same way.</p>
+       exercise. <b>Talk</b> silences the instructor's written calls the same way, and
+       <b>Data</b> clears the distance, off-centre and door-angle readouts out of the top
+       corner when you would rather judge it by eye.</p>
     <h3>Room to see</h3>
     <p>On a phone the control deck eats the bottom third of the yard. Turn on <b>Float</b> in
        the <b>⚙</b> menu and the wheel and pedals lift off the deck and sit over the view

@@ -484,6 +484,8 @@
     // both on is not two layers of controls, it is the fuller of the two
     document.body.classList.toggle('ovlctl', !!s.overlayCtl && !s.cabControls);
     document.body.classList.toggle('swapctl', !!s.swapCtl);
+    document.body.classList.toggle('swappdl', !!s.swapPedals);
+    document.body.classList.toggle('noreadouts', !s.readouts);
     this.ctl.scheme = s.cabControls ? 'cab' : 'deck';
     this.ctl.dragMode = s.driverView ? 'look' : 'pan';
     if (!s.cabControls) { this.ctl.throttle = false; this.ctl.braking = false; }

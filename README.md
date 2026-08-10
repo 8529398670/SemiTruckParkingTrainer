@@ -63,6 +63,13 @@ whole yard across the screen.
   panning away.
 - **North-up map** in settings orients to true north instead, if you would
   rather read the yard as a map.
+- The **steer tyres are outlined in orange** and drawn a touch larger than the
+  drives. Which way the front wheels are pointing is the thing you glance down
+  at mid-back, and at map zoom two dark slivers on a dark truck were too easy
+  to lose.
+- The **readouts** in the top corner — distance to dock, off centre, door angle
+  — are a training aid like any other. *Readouts* in settings, or **Data** in
+  the **⚙** menu, clears them off the screen when you want to judge it by eye.
 
 There is also an experimental **driver's view** behind the *Driver's view*
 setting (or the **CAB** button): out of the windscreen from the seat, with both
@@ -73,9 +80,15 @@ reversing-camera rails. It is not the main way to play.
 
 | | Steer | Move | Stop |
 |---|---|---|---|
-| **Deck** (default) | drag the wheel bar; it stays where you leave it | hold **FORWARD** / **REVERSE** | let go |
-| **Float** | turn a real steering wheel — grab it anywhere and slide out for finer control | hold **FORWARD** / **REVERSE** | let go |
+| **Deck** (default) | drag the wheel bar; it stays where you leave it | hold **▲** / **▼** | let go |
+| **Float** | turn a real steering wheel — grab it anywhere and slide out for finer control | hold **▲** / **▼** | let go |
 | **Cab** | the same wheel | shift **R**/**N**/**D**, then the **GAS** pedal | the **BRAKE** pedal |
+
+Forward and reverse are **arrows, not labels**: ▲ blue drives out, ▼ amber backs
+up. Words there are text a phone will happily try to select out from under the
+thumb holding the button down, which is how you end up with a loupe and a copy
+bubble halfway into an alley dock. (Every control also carries the *prefixed*
+`-webkit-user-select: none` — iOS honours nothing else.)
 
 The deck sits *below* the yard and eats the bottom third of a phone screen.
 **Float** (⚙ menu, or *Overlay controls* in settings) lifts the wheel and the
@@ -84,7 +97,9 @@ the full height of the display; the gaps between the controls still pan and
 pinch the map. **Cab** does the same thing and goes further, swapping
 forward/reverse for a gas pedal, a brake and a shifter — turn both on and Cab
 wins. **Swap control sides** mirrors either overlay: wheel on the right,
-forward and reverse on the left.
+forward and reverse on the left. **Reverse on the left** does the other axis for
+the deck alone — the two buttons trade places, wider column and all, so the one
+you live on lands under whichever thumb you back with.
 
 Both overlays are opaque to touch across their whole width, gaps included. The
 yard is still drawn underneath, but it does not take a finger there — the band
@@ -112,7 +127,7 @@ are identical whether you creep or roll.
 
 ## The training aids
 
-All five live behind the **⚙** in the top bar, so they are one tap away mid-back
+All six live behind the **⚙** in the top bar, so they are one tap away mid-back
 without a row of buttons parked across the controls.
 
 The projection rolls the vehicle model forward over the next ~17 m *holding the
@@ -136,6 +151,9 @@ The rest:
 - **Talk** — the instructor's written calls across the bottom of the screen
   ("More RIGHT wheel", "Angle is running away — pull FORWARD"), and the
   head-turn reminder in the driver's view. Off, you back on the gauges alone.
+- **Data** — the distance-to-dock, off-centre and door-angle readouts in the
+  top corner. The last numbers to give up, and the ones a real yard does not
+  hand you.
 
 Each brief also has a **Watch it done** button that replays the whole manoeuvre
 driven by the same controller.

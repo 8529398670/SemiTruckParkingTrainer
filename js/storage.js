@@ -12,6 +12,7 @@
       guide: false,                // instructor's line
       hint: true,                  // recommended wheel position on the bar
       calls: true,                 // written steering / direction prompts
+      readouts: true,              // distance / off centre / door angle panel
       setup: true,                 // ghost rig on the setup mark
       manualCam: false,            // never pan or zoom on its own
       northUp: false,              // orient to north instead of the cab's start
@@ -20,6 +21,7 @@
       overlayCtl: false,           // float wheel + forward/reverse over the yard
       cabControls: false,          // wheel + gas + brake overlay
       swapCtl: false,              // wheel on the right, pedals on the left
+      swapPedals: false,           // deck: reverse on the left, forward on the right
       imperial: false,
       unlockAll: false
     }

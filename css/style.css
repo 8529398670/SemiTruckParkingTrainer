@@ -28,6 +28,16 @@ body { overflow: hidden; }
 body.in-game { position: fixed; inset: 0; }
 
 button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+/* iOS only honours the prefixed property, and without it a long press on any
+   control raises the selection loupe and the copy bubble mid-back */
+button, .steerwrap, .topbar, .readouts, .coach {
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+}
+
+/* direction arrows on the forward / reverse buttons: shapes, so there is no
+   text under the thumb for a phone to try to select */
+.ar { display: block; width: 30px; height: 30px; fill: currentColor; pointer-events: none; }
+.ar.dn { transform: rotate(180deg); transform-origin: center; }
 
 .screen { display: none; position: absolute; inset: 0; }
 .screen.on { display: flex; flex-direction: column; }
@@ -172,6 +182,7 @@ button.wide:active { background: var(--panel2); }
   position: absolute; top: calc(var(--safe-t) + 52px); right: 10px;
   display: flex; flex-direction: column; gap: 5px; pointer-events: none;
 }
+body.noreadouts .readouts { display: none; }
 .ro {
   background: rgba(23, 27, 34, .82); border: 1px solid var(--line); border-radius: 10px;
   padding: 4px 8px; min-width: 82px; text-align: right;
@@ -244,12 +255,17 @@ body.demo .deck { display: none; }
 }
 
 .pedals { display: grid; grid-template-columns: 1fr 1.25fr; gap: 8px; }
+/* reverse gets the wider column because it is the one you live on; swapping
+   the sides has to take that width across with it */
+body.swappdl .pedals { grid-template-columns: 1.25fr 1fr; }
+body.swappdl .pedal.rev { order: 1; }
+body.swappdl .pedal.fwd { order: 2; }
 .pedal {
-  padding: 15px 6px; border-radius: 14px; font-size: 13px; font-weight: 800;
-  letter-spacing: .04em; border: 1px solid var(--line); background: var(--panel2);
+  padding: 8px 6px; border-radius: 14px; border: 1px solid var(--line); background: var(--panel2);
   display: flex; flex-direction: column; align-items: center; justify-content: center;
-  line-height: 1.1; touch-action: none;
+  touch-action: none;
 }
+.pedal .ar { width: 30px; height: 30px; }
 .pedal.fwd { background: #24303a; color: #b9d4e6; }
 .pedal.rev { background: #2d2118; color: #ffc98a; border-color: #4a3524; }
 .pedal.held { filter: brightness(1.5); transform: scale(.985); }
@@ -316,7 +332,8 @@ body.demo .deck { display: none; }
 }
 @media (max-height: 620px) {
   .deck { padding-top: 6px; gap: 6px; }
-  .pedal { padding: 12px 6px; }
+  .pedal { padding: 6px; }
+  .pedal .ar { width: 25px; height: 25px; }
   .gauge { height: 36px; }
   .steerbar { height: 46px; }
 }
@@ -406,10 +423,11 @@ body.demo .ovl { display: none; }
 
 .ovlpedals { margin-left: auto; display: flex; flex-direction: column; gap: 7px; }
 .opdl {
-  width: 108px; padding: 15px 4px; border-radius: 13px;
-  font-size: 12px; font-weight: 800; letter-spacing: .05em; touch-action: none;
+  width: 108px; padding: 8px 4px; border-radius: 13px; touch-action: none;
+  display: flex; align-items: center; justify-content: center;
   border: 1px solid var(--line); box-shadow: 0 3px 10px rgba(0, 0, 0, .45);
 }
+.opdl .ar { width: 28px; height: 28px; }
 .opdl.fwd { background: rgba(36, 48, 58, .92); color: #b9d4e6; }
 .opdl.rev { background: rgba(45, 33, 24, .92); color: #ffc98a; border-color: #4a3524; }
 .opdl.held { filter: brightness(1.5); transform: translateY(2px); }
@@ -434,6 +452,7 @@ body.view3d .ro b { font-size: 13.5px; }
   .pdl { height: 96px; }
   body.cabctl .coach { bottom: 136px; }
   .ovlwheel { width: 106px; height: 106px; }
-  .opdl { padding: 12px 4px; }
+  .opdl { padding: 6px 4px; }
+  .opdl .ar { width: 24px; height: 24px; }
   body.ovlctl .coach { bottom: 116px; }
 }

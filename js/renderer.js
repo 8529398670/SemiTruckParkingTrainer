@@ -14,7 +14,7 @@
     fence: '#6a7079', barrier: '#8a8f98', cone: '#ff8a3d', crate: '#5d6b7a',
     parked: '#9aa2ad', parkedTop: '#b3bac4',
     tractor: '#e34b3d', tractorDark: '#a4322a', glass: '#2f3a45',
-    trailer: '#e8ecf2', trailerEdge: '#9aa2ad', tyre: '#1c1f24',
+    trailer: '#e8ecf2', trailerEdge: '#9aa2ad', tyre: '#1c1f24', steerTyre: '#ff8a3d',
     good: '#3ddc84', warn: '#ffb020', bad: '#ff4d4f', guide: '#39c0ed',
     text: '#eef2f7', shadow: 'rgba(0,0,0,.28)'
   };
@@ -320,10 +320,19 @@
   };
 
   /* ------------------------------------------------------------ the rig */
-  function wheel(rd, ctx, x, y, a, len, wid) {
+  /**
+   * `edge` outlines the tyre in a fixed screen-pixel width — the steer axle
+   * gets one, because which way the front wheels are pointing is the thing you
+   * glance down at, and two dark slivers at map zoom were too easy to lose.
+   */
+  function wheel(rd, ctx, x, y, a, len, wid, edge) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(a);
     ctx.fillStyle = rd.C.tyre;
     ctx.fillRect(-len / 2, -wid / 2, len, wid);
+    if (edge) {
+      ctx.strokeStyle = edge; ctx.lineWidth = rd.px(1.8); ctx.lineJoin = 'miter';
+      ctx.strokeRect(-len / 2, -wid / 2, len, wid);
+    }
     ctx.restore();
   }
 
@@ -413,8 +422,8 @@
     ctx.beginPath(); ctx.arc(p.hitch.x, p.hitch.y, 0.26, 0, U.TAU); ctx.fill();
     // wheels
     for (const side of [-1, 1]) {
-      wheel(this, ctx, p.steerAxle.x - s1 * side * (R.tW / 2 - 0.2), p.steerAxle.y + c1 * side * (R.tW / 2 - 0.2),
-        a1 + st.steer, 1.05, 0.42);
+      wheel(this, ctx, p.steerAxle.x - s1 * side * (R.tW / 2 - 0.16), p.steerAxle.y + c1 * side * (R.tW / 2 - 0.16),
+        a1 + st.steer, 1.22, 0.54, C.steerTyre);
       for (const off of [0, -1.35])
         wheel(this, ctx, st.x + c1 * off - s1 * side * (R.tW / 2 - 0.28), st.y + s1 * off + c1 * side * (R.tW / 2 - 0.28),
           a1, 1.05, 0.6);
