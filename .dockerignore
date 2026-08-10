@@ -1,0 +1,8 @@
+# Keep the build context to the files the image actually copies. Anything
+# listed here cannot be COPYed in by accident, which is the cheap insurance
+# against shipping a stray .env or an editor backup alongside the app.
+*
+!index.html
+!server.py
+!css
+!js

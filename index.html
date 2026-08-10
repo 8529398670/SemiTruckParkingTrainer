@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#12151a">
+<meta name="description" content="Learn to back a 53-foot semi trailer: projected trailer path, an instructor line, and ten yards that get progressively meaner.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Rig Trainer — Semi Trailer Backing School</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<!-- ============================================================ MENU -->
+<section id="screen-menu" class="screen on">
+  <header class="mhead">
+    <div class="badge">🚛</div>
+    <h1>Rig Trainer</h1>
+    <p>Semi-trailer backing school. Ten yards, one wheel, no paint left behind.</p>
+  </header>
+
+  <div class="levels" id="levelGrid"></div>
+
+  <div class="mrow">
+    <button class="wide alt" id="btnFree">Free practice yard</button>
+    <button class="wide alt" id="btnHow">How to back a trailer</button>
+  </div>
+
+  <details class="settings">
+    <summary>Settings</summary>
+    <div class="setlist">
+      <button class="opt" data-t="trajLine"><b>Projection lines</b><i>Swept lines showing where the trailer is going</i></button>
+      <button class="opt" data-t="trajBox"><b>Projected trailer boxes</b><i>Ghost trailer footprints along that projection</i></button>
+      <button class="opt" data-t="guide"><b>Instructor's line</b><i>Draw the ideal path into the hole</i></button>
+      <button class="opt" data-t="hint"><b>Steering hints</b><i>Wheel-bar marker showing where the wheel wants to be</i></button>
+      <button class="opt" data-t="calls"><b>Instructor's calls</b><i>Written steering and direction prompts on screen</i></button>
+      <button class="opt" data-t="setup"><b>Setup mark</b><i>Ghost rig showing where to start the back</i></button>
+      <button class="opt" data-t="manualCam"><b>Manual camera</b><i>Never pan or zoom on its own — you drag and pinch the view</i></button>
+      <button class="opt" data-t="northUp"><b>North-up map</b><i>Orient the yard to north instead of to the cab's starting direction</i></button>
+      <button class="opt" data-t="driverView"><b>Driver's view</b><i>Look out of the windscreen instead of down on the yard</i></button>
+      <button class="opt" data-t="mirrors"><b>Mirrors</b><i>Left and right west-coast mirrors in the driver's view</i></button>
+      <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Steering wheel, gas and brake instead of the bar — idles forward in gear</i></button>
+      <button class="opt" data-t="imperial"><b>Feet</b><i>Show distances in feet instead of metres</i></button>
+      <button class="opt" data-t="unlockAll"><b>Unlock everything</b><i>Skip the progression</i></button>
+      <button class="opt danger" id="btnReset"><b>Reset progress</b><i>Wipe stars and settings</i></button>
+    </div>
+  </details>
+  <footer class="foot">Up is the way you start out facing · drag the wheel bar · hold a pedal</footer>
+</section>
+
+<!-- ============================================================ GAME -->
+<section id="screen-game" class="screen">
+  <div class="stage">
+    <canvas id="view"></canvas>
+
+    <div class="topbar">
+      <button class="icon" id="btnPause" aria-label="Pause">▌▌</button>
+      <button class="icon vw" id="btnView" aria-label="Switch view">CAB</button>
+      <span class="lvl" id="hudLevel">—</span>
+      <span class="chips">
+        <span class="chip" id="hudTime">0:00</span>
+        <span class="chip"><i>↩</i><b id="hudPull">0</b></span>
+        <span class="chip"><i>✳</i><b id="hudHit">0</b></span>
+      </span>
+    </div>
+
+    <div class="readouts">
+      <div class="ro"><b id="roDist">—</b><i>to dock</i></div>
+      <div class="ro"><b id="roOff">—</b><i>off centre</i></div>
+      <div class="ro"><b id="roAng">—</b><i>door angle</i></div>
+    </div>
+
+    <div class="coach" id="coach"></div>
+
+    <div class="cab" id="cabControls">
+      <canvas id="cabWheel" class="cabwheel" title="Steering wheel"></canvas>
+      <div class="midcol">
+        <canvas id="cabGauge" class="cabgauge" title="Trailer angle"></canvas>
+        <div class="shifter" id="shifter">
+          <button data-g="1">D</button>
+          <button data-g="0">N</button>
+          <button data-g="-1">R</button>
+        </div>
+      </div>
+      <div class="cabpedals">
+        <button class="pdl brake" id="pBrake"><span>BRAKE</span></button>
+        <button class="pdl gas" id="pGas"><span>GAS</span></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="deckrow">
+      <canvas id="gaugeCv" class="gauge" title="Trailer angle"></canvas>
+      <canvas id="wheelCv" class="wheelcv" title="Steering wheel"></canvas>
+      <div class="tgls">
+        <button class="tg" data-t="trajLine" title="Projection lines">Path</button>
+        <button class="tg" data-t="trajBox" title="Projected trailer boxes">Box</button>
+        <button class="tg" data-t="guide" title="Instructor's line">Line</button>
+        <button class="tg" data-t="hint" title="Wheel-bar hint">Hint</button>
+        <button class="tg" data-t="calls" title="Instructor's calls">Talk</button>
+      </div>
+    </div>
+
+    <div class="steerwrap">
+      <span class="side">L</span>
+      <div class="steerbar" id="steerbar">
+        <div class="track"></div>
+        <div class="centre"></div>
+        <div class="hintmark" id="steerHint"></div>
+        <div class="knob" id="steerKnob"></div>
+      </div>
+      <span class="side">R</span>
+    </div>
+
+    <div class="pedals">
+      <button class="pedal fwd" id="pFwd">FORWARD</button>
+      <button class="pedal ctr" id="pCenter">CENTRE<small>wheel</small></button>
+      <button class="pedal rev" id="pRev">REVERSE</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========================================================== MODALS -->
+<div class="modal" id="modal-brief">
+  <div class="card">
+    <h2 id="briefTitle">Level</h2>
+    <p class="sub" id="briefSub"></p>
+    <p id="briefText"></p>
+    <ul class="tips" id="briefTips"></ul>
+    <p class="par" id="briefPar"></p>
+    <div class="crow">
+      <button class="alt" id="btnDemo">Watch it done</button>
+      <button class="go" id="btnDrive">Drive</button>
+    </div>
+    <button class="x" id="btnBriefClose" aria-label="Close">✕</button>
+  </div>
+</div>
+
+<div class="modal" id="modal-result">
+  <div class="card">
+    <div class="stars big" id="resStars"></div>
+    <h2 id="resTitle">Parked</h2>
+    <div class="stats" id="resStats"></div>
+    <div class="crow">
+      <button class="alt" id="btnMenu">Yard list</button>
+      <button class="alt" id="btnRetry">Again</button>
+      <button class="go" id="btnNext">Next</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-pause">
+  <div class="card">
+    <h2>Paused</h2>
+    <div class="setlist tight">
+      <button class="opt" data-t="trajLine"><b>Projection lines</b><i>Where the trailer is going</i></button>
+      <button class="opt" data-t="trajBox"><b>Projected trailer boxes</b><i>Ghost footprints along it</i></button>
+      <button class="opt" data-t="guide"><b>Instructor's line</b><i>The ideal path in</i></button>
+      <button class="opt" data-t="hint"><b>Steering hints</b><i>Wheel-bar marker</i></button>
+      <button class="opt" data-t="calls"><b>Instructor's calls</b><i>Steering and direction text</i></button>
+      <button class="opt" data-t="setup"><b>Setup mark</b><i>Ghost rig at the start point</i></button>
+      <button class="opt" data-t="manualCam"><b>Manual camera</b><i>Only your own pan and zoom</i></button>
+      <button class="opt" data-t="northUp"><b>North-up map</b><i>Orient to north instead of the cab</i></button>
+      <button class="opt" data-t="driverView"><b>Driver's view</b><i>Out of the windscreen</i></button>
+      <button class="opt" data-t="mirrors"><b>Mirrors</b><i>Both west-coast mirrors</i></button>
+      <button class="opt" data-t="cabControls"><b>Cab controls</b><i>Wheel, gas and brake</i></button>
+      <button class="opt" data-t="imperial"><b>Feet</b><i>Imperial distances</i></button>
+    </div>
+    <div class="crow">
+      <button class="alt" id="btnQuit">Quit</button>
+      <button class="alt" id="btnRestart">Restart</button>
+      <button class="go" id="btnResume">Resume</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-how">
+  <div class="card scroll">
+    <h2>How to back a trailer</h2>
+    <h3>The one rule</h3>
+    <p>Put your hand at the <b>bottom of the wheel</b> and move it the way you want the
+       <b>back of the trailer</b> to go. Bottom-of-wheel left, trailer goes left. That is
+       the whole trick — everything else is timing.</p>
+    <h3>Why it feels backwards</h3>
+    <p>Backing, the tractor's tail follows the wheel and the trailer does the opposite. Turn
+       the wheel right and the tractor's rear swings right, which pushes the trailer's nose
+       right and sends its doors <b>left</b>. Watch the angle gauge while you creep — it will
+       teach you faster than words.</p>
+    <h3>Chase, then catch</h3>
+    <p>Once the trailer starts turning it keeps turning. Steering that <em>starts</em> a swing
+       must be given back before the trailer gets where you wanted it, or you will sail
+       straight past the line and have to fight it back.</p>
+    <h3>Setup is 80% of it</h3>
+    <p>A back that starts from the wrong place cannot be saved with clever steering. Get
+       square on the setup mark, rig straight, then begin.</p>
+    <h3>Getting unstuck</h3>
+    <p>Past roughly 55° of trailer angle you are running out of room, and past 75° the trailer
+       is against the cab — a jackknife. You <b>cannot</b> undo that in reverse. Stop, pull
+       <b>forward</b>, and steer toward the trailer to open the angle back up. Pull-ups are
+       free; scraping the neighbour is not.</p>
+    <h3>Out of the windscreen</h3>
+    <p>Tap <b>CAB</b> at the top to drop into the driver's seat. Drag the yard to turn your
+       head, double-tap to face forward. The mirrors are the whole game from in here: the
+       left one is your <em>sight side</em>, the right one is the <em>blind side</em>, and the
+       coloured rails on the ground are the projected path drawn where a reversing camera
+       would put it.</p>
+    <h3>Which way is up</h3>
+    <p>Each yard is drawn <b>the way you start out facing</b>: the cab points up the screen,
+       so screen-left is your left and screen-right is your right. On a reverse you begin
+       facing up and walk the trailer down. The orientation is fixed for the whole level —
+       the map never spins under you. Double-tap to pull back to the whole yard, and again
+       to zoom back in. If you would rather the view sat still, switch on <b>Manual camera</b>
+       in settings: the yard then moves only when you drag or pinch it, and a double-tap is
+       how you get the rig back.</p>
+    <h3>Reading the yard</h3>
+    <p>The blue line is where your doors are headed if you hold the wheel exactly where it is,
+       and the ghost boxes are where the trailer would be sitting along the way. Both turn red
+       where you are going to hit something. They switch separately — <b>Path</b> for the
+       lines, <b>Box</b> for the footprints — so you can drop to the boxes alone, then to
+       nothing at all once you can see it in your head. That is the point of the exercise.
+       <b>Talk</b> silences the instructor's written calls the same way.</p>
+    <div class="crow"><button class="go" data-close>Got it</button></div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/vehicle.js"></script>
+<script src="js/path.js"></script>
+<script src="js/trajectory.js"></script>
+<script src="js/scenarios.js"></script>
+<script src="js/pilot.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/view3d.js"></script>
+<script src="js/controls.js"></script>
+<script src="js/cab.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
