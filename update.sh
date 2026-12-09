@@ -1,3 +1,3 @@
 #!/bin/bash
-./dockerRun.sh
+docker/run.sh
 ./gitPushUpdate.sh

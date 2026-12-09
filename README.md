@@ -10,39 +10,44 @@ screen, so screen-left is your left and screen-right is your right. A reverse
 begins facing up and walks the trailer down. The orientation is fixed for the
 whole level — the map never turns under you.
 
-No build step, no dependencies, no network. Open `index.html`.
+It runs inside a small web app: sign in with a link, and your stars and
+settings are saved on your account, so they follow you from your phone to
+your laptop. The game itself is still plain browser JavaScript with no build
+step and no dependencies.
+
+## Running it
 
 ```bash
-python3 server.py
+scripts/run.sh            # sets up .venv, (re)starts the server, prints its URL
+scripts/login.sh          # a one-time login link for the owner
 ```
 
-Then visit `http://localhost:8123`. `python3 -m http.server 8123` works too,
-and so does opening `index.html` straight off `file://` — the scripts are
-deliberately plain `<script>` tags rather than ES modules so the browser does
-not block them as cross-origin.
+On a fresh clone `config/config.yaml` does not exist yet: copy
+`config/config.example.yaml` to it (the first `docker/run.sh` does this for
+you, along with a new `config/secret.key`). For plain `http://` on your own
+machine set `server.secure_cookies: false` in it, or the browser drops the
+sign-in cookie. To play on a phone on the same wifi, set `server.host:
+0.0.0.0` and open the machine's LAN address.
 
-`server.py` is the standard library and nothing else, and it exists mainly to
-serve the app to a phone on the same wifi. It reads the whole site into memory
-at startup and answers requests out of that map, so it never touches the
-filesystem again and there is no path to traverse; it answers GET and HEAD and
-nothing else; and it sets a content-security policy matching what the app
-actually does — own scripts, own stylesheet, no network at all — so anything
-that ever tries to phone home fails loudly. `PORT` and `HOST` come from the
-environment, `ACCESS_LOG=1` turns on a line per request.
+Accounts start from login links, never a signup form: the owner hands one to
+each player from **Users**, or makes one invite link a whole group can join
+through from **Invite links**. Everything is configured in
+`config/config.yaml` (also editable live from **Settings**); nothing reads
+environment variables.
 
 ### In Docker
 
 ```bash
-./dockerRun.sh
+docker/run.sh             # build, run, wait until healthy, print the URL
+scripts/login.sh --docker # a login link from the container
+docker/update.sh          # git pull, then docker/run.sh
 ```
 
-Builds the image and leaves it running on port 8123, restarting on crash or
-reboot. `PORT=8080 ./dockerRun.sh` publishes elsewhere; `BIND_ADDR=127.0.0.1
-./dockerRun.sh` keeps it off the LAN. The container runs as an unprivileged
-user with every capability dropped and a read-only root filesystem — it writes
-nothing, because stars and settings live in the browser's `localStorage`, which
-also means each device keeps its own progress and there is nothing on the
-server to back up.
+The container runs read-only, non-root, with every capability dropped. Its
+image name, ports, mounts and limits come from the `docker:` section of
+`config/config.yaml`. The database (every record encrypted with
+`config/secret.key`) lives in `~/.config/rig-trainer/` locally and in the
+mounted data directory in Docker; back both up together.
 
 ## The view
 
@@ -160,6 +165,10 @@ driven by the same controller.
 
 Turn them off as you improve. That is the point of the exercise.
 
+The game's keys work on the Play screen only, never while typing into a
+field, and leave Ctrl/Cmd combinations to the app (Ctrl+Z undoes a settings
+change).
+
 ## Levels
 
 | # | Yard | Teaches |
@@ -185,12 +194,17 @@ Turn them off as you improve. That is the point of the exercise.
 
 Plus a free practice yard with nothing scored.
 
-Three stars needs a clean run inside par time and par pull-ups. Progress is
-kept in `localStorage` (with a memory fallback if that is blocked).
+Three stars needs a clean run inside par time and par pull-ups. Progress and
+settings are saved on your account (`GET`/`POST /api/game/progress`). Each
+yard keeps the most stars it was ever given and its fastest run, so two
+devices never undo each other. A browser that played the stand-alone version
+hands its `localStorage` progress to the account the first time it signs in.
+**Reset progress** asks nothing first: Ctrl+Z, or the toast's Undo, brings it
+all back.
 
 ## How the vehicle model works
 
-`js/vehicle.js`. Standard kinematic tractor/semitrailer, state referenced to
+`static/js/rig/vehicle.js`. Standard kinematic tractor/semitrailer, state referenced to
 the centre of the drive axle group:
 
 ```
@@ -209,7 +223,7 @@ exactly why the projected path is so often red.
 
 ## Guidance maths
 
-`js/pilot.js`. For a reversing trailer the tandem path curvature is
+`static/js/rig/pilot.js`. For a reversing trailer the tandem path curvature is
 `κ = −tan(art)/L₂`, so a desired curvature becomes a desired articulation
 angle, and a first-order controller on the articulation error becomes a
 steering angle:
@@ -234,24 +248,32 @@ turned around and the image flipped.
 ## Layout
 
 ```
-index.html            screens, HUD, modals
-css/style.css         mobile-first dark UI
-js/util.js            angles, oriented boxes, SAT collision
-js/vehicle.js         the tractor/trailer model and its geometry
-js/path.js            guide lines, built backwards from the finished pose
-js/trajectory.js      the projected path + predicted contact
-js/scenarios.js       yards, levels, the pass/fail test
-js/pilot.js           path following, the demo run, the instructor's calls
-js/renderer.js        top-down canvas, fixed per-level orientation
-js/view3d.js          the view out of the windscreen, and the mirrors
-js/controls.js        wheel bar, pedals, gauges, pan/pinch
-js/cab.js             steering wheel, gas, brake and shifter overlay
-js/storage.js         stars and settings
-js/game.js            screens, run loop, scoring
-server.py             optional stdlib static server (see above)
-Dockerfile            pinned Alpine + Python, no build step
-dockerRun.sh          build and run it, locked down
+static/index.html          the app shell; the Play screen is <section data-view="play">
+static/css/rig.css         the game's mobile-first dark UI, scoped under .rig
+static/js/rig.js           starts the game once the account's progress has loaded
+static/js/rig/util.js      angles, oriented boxes, SAT collision, UI text lookup
+static/js/rig/vehicle.js   the tractor/trailer model and its geometry
+static/js/rig/path.js      guide lines, built backwards from the finished pose
+static/js/rig/trajectory.js the projected path + predicted contact
+static/js/rig/scenarios.js yards, levels, the pass/fail test
+static/js/rig/pilot.js     path following, the demo run, the instructor's calls
+static/js/rig/renderer.js  top-down canvas, fixed per-level orientation
+static/js/rig/view3d.js    the view out of the windscreen, and the mirrors
+static/js/rig/controls.js  wheel bar, pedals, gauges, pan/pinch
+static/js/rig/cab.js       steering wheel, gas, brake and shifter overlay
+static/js/rig/storage.js   stars and settings, saved on the account
+static/js/rig/game.js      screens, run loop, scoring
+config/language.yaml       every word on screen: game.* is the game, yard
+                           names and briefs under game.levels.<id>
+app/models/game_progress.py one record per account, merged best-of
+app/routes/game.py         GET/POST /api/game/progress, /api/game/progress/reset
+                           (also MCP tools for an agent with an API key)
+config/api.md              every route; scripts/api_docs.sh rewrites it
 ```
+
+The rest is the python-webserver template: sign-in links, accounts, API
+keys, logs, settings, backups. `_old/` (not committed) is the stand-alone
+version this replaced.
 
 Each level is defined by its *finished* pose plus a few guide segments walked
 back out of the hole; the setup mark, the painted lines and the neighbouring
