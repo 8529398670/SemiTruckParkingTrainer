@@ -86,6 +86,14 @@
             <a class="nav-link" href="/admin/webhooks" data-nav="webhooks"><i class="bi bi-broadcast" aria-hidden="true"></i><span data-i18n="nav.webhooks"></span></a>
             <a class="nav-link" href="/admin/settings" data-nav="settings"><i class="bi bi-sliders" aria-hidden="true"></i><span data-i18n="nav.settings"></span></a>
           </div>
+          <div class="sidebar-group" hidden>
+            <h3 class="sidebar-heading" data-i18n="nav.owner_heading"></h3>
+            <a class="nav-link" href="/owner/instances" data-nav="instances"><i class="bi bi-building" aria-hidden="true"></i><span data-i18n="nav.instances"></span></a>
+          </div>
+          <!-- The owner, inside an instance: the way back to Instances (js/instances.js). -->
+          <button type="button" id="back-to-control" class="btn btn-outline-secondary btn-sm mt-3" hidden>
+            <i class="bi bi-arrow-left" aria-hidden="true"></i> <span data-i18n="instances.back_button"></span>
+          </button>
           <p id="sidebar-version" class="sidebar-version" hidden></p>
         </nav>
       </div>
@@ -496,8 +504,9 @@
 
           <!-- A login link for your own account, to sign in on another device.
                Any signed-in user may mint one; see Api.createMyLoginLink.
-               A viewer may not, so the whole card is a write. -->
-          <section class="card" data-write>
+               A viewer may not, so the whole card is a write. The owner seat
+               has none of its own, so app.js hides it there. -->
+          <section id="my-link-panel" class="card" data-write>
             <div class="card-body">
               <h3 class="card-title" data-i18n="account.device_heading"></h3>
               <p class="text-body-secondary" data-i18n="account.device_description"></p>
@@ -618,6 +627,14 @@
               </form>
             </div>
           </section>
+          <!-- The owner inside an instance has no two-factor of its own: this
+               says where it is, on the owner's account on the Instances side. -->
+          <section class="card" id="two-factor-seat-panel" hidden>
+            <div class="card-body">
+              <h3 class="card-title" data-i18n="two_factor.heading"></h3>
+              <p class="text-body-secondary mb-0" data-i18n="two_factor.seat_note"></p>
+            </div>
+          </section>
 
           <!--
             API keys: the non-browser way in, for every signed-in user. The role
@@ -694,6 +711,50 @@
                   <tbody></tbody>
                 </table>
               </div>
+            </div>
+          </section>
+
+          <!-- ProjectPortal's own account (portal.js): the owner's only. On the
+               Account screen, not the all-keys view, so the owner reaches it in
+               control too, where the admin screens are hidden. -->
+          <section class="card" id="portal-card" hidden>
+            <div class="card-body">
+              <h3 class="card-title"><i class="bi bi-plug me-2" aria-hidden="true"></i><span data-i18n="portal.heading"></span></h3>
+              <p class="text-body-secondary" data-i18n="portal.description"></p>
+              <form id="portal-connect-form" class="row g-3 align-items-end" autocomplete="off">
+                <div class="col-12 col-md">
+                  <label for="portal-name" class="form-label" data-i18n="portal.name_label"></label>
+                  <input id="portal-name" class="form-control" name="name" maxlength="80" value="ProjectPortal" required />
+                </div>
+                <div class="col-12 col-md-3">
+                  <label for="portal-days" class="form-label" data-i18n="portal.days_label"></label>
+                  <input id="portal-days" class="form-control" name="days" type="number" min="1" max="365" value="365" inputmode="numeric" required />
+                </div>
+                <div class="col-12 col-md-auto">
+                  <button type="submit" class="btn btn-primary w-100"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-i18n="portal.connect_button"></span></button>
+                </div>
+                <div class="col-12">
+                  <div class="form-check form-switch">
+                    <input id="portal-owner-sign-in" class="form-check-input" type="checkbox" role="switch" checked aria-describedby="portal-owner-sign-in-help" />
+                    <label for="portal-owner-sign-in" class="form-check-label" data-i18n="portal.owner_sign_in_label"></label>
+                  </div>
+                  <div id="portal-owner-sign-in-help" class="form-text" data-i18n="portal.owner_sign_in_help"></div>
+                </div>
+              </form>
+
+              <div id="portal-key-box" class="alert alert-info alert-dismissible mt-3 mb-0" hidden>
+                <button type="button" class="btn-close" data-box-close="portal-name" data-i18n-attr="aria-label:nav.close"></button>
+                <p class="mb-2" data-i18n="api_keys.secret_notice"></p>
+                <div class="link-box">
+                  <code id="portal-key-value"></code>
+                  <button id="copy-portal-key-button" type="button" class="btn btn-sm btn-outline-secondary" data-i18n="api_keys.copy_button"></button>
+                </div>
+                <p class="mt-2 mb-0" data-i18n="portal.paste_hint"></p>
+              </div>
+
+              <h4 class="h6 mt-4" data-i18n="portal.status_heading"></h4>
+              <ul id="portal-status" class="list-group mb-3"></ul>
+              <button id="portal-disconnect-button" type="button" class="btn btn-outline-danger" hidden><i class="bi bi-plug-fill me-1" aria-hidden="true"></i><span data-i18n="portal.disconnect_button"></span></button>
             </div>
           </section>
 
@@ -1124,48 +1185,6 @@
           <h2 class="view-title" data-i18n="admin_keys.heading"></h2>
           <p class="view-description" data-i18n="admin_keys.description"></p>
 
-          <!-- ProjectPortal's own account (portal.js): the owner's only. -->
-          <section class="card" id="portal-card" hidden>
-            <div class="card-body">
-              <h3 class="card-title"><i class="bi bi-plug me-2" aria-hidden="true"></i><span data-i18n="portal.heading"></span></h3>
-              <p class="text-body-secondary" data-i18n="portal.description"></p>
-              <form id="portal-connect-form" class="row g-3 align-items-end" autocomplete="off">
-                <div class="col-12 col-md">
-                  <label for="portal-name" class="form-label" data-i18n="portal.name_label"></label>
-                  <input id="portal-name" class="form-control" name="name" maxlength="80" value="ProjectPortal" required />
-                </div>
-                <div class="col-12 col-md-3">
-                  <label for="portal-days" class="form-label" data-i18n="portal.days_label"></label>
-                  <input id="portal-days" class="form-control" name="days" type="number" min="1" max="365" value="365" inputmode="numeric" required />
-                </div>
-                <div class="col-12 col-md-auto">
-                  <button type="submit" class="btn btn-primary w-100"><i class="bi bi-link-45deg me-1" aria-hidden="true"></i><span data-i18n="portal.connect_button"></span></button>
-                </div>
-                <div class="col-12">
-                  <div class="form-check form-switch">
-                    <input id="portal-owner-sign-in" class="form-check-input" type="checkbox" role="switch" checked aria-describedby="portal-owner-sign-in-help" />
-                    <label for="portal-owner-sign-in" class="form-check-label" data-i18n="portal.owner_sign_in_label"></label>
-                  </div>
-                  <div id="portal-owner-sign-in-help" class="form-text" data-i18n="portal.owner_sign_in_help"></div>
-                </div>
-              </form>
-
-              <div id="portal-key-box" class="alert alert-info alert-dismissible mt-3 mb-0" hidden>
-                <button type="button" class="btn-close" data-box-close="portal-name" data-i18n-attr="aria-label:nav.close"></button>
-                <p class="mb-2" data-i18n="api_keys.secret_notice"></p>
-                <div class="link-box">
-                  <code id="portal-key-value"></code>
-                  <button id="copy-portal-key-button" type="button" class="btn btn-sm btn-outline-secondary" data-i18n="api_keys.copy_button"></button>
-                </div>
-                <p class="mt-2 mb-0" data-i18n="portal.paste_hint"></p>
-              </div>
-
-              <h4 class="h6 mt-4" data-i18n="portal.status_heading"></h4>
-              <ul id="portal-status" class="list-group mb-3"></ul>
-              <button id="portal-disconnect-button" type="button" class="btn btn-outline-danger" hidden><i class="bi bi-plug-fill me-1" aria-hidden="true"></i><span data-i18n="portal.disconnect_button"></span></button>
-            </div>
-          </section>
-
           <!-- A key that acts as someone else. keys.js fills the picker with
                only the accounts the server would allow. -->
           <section class="card">
@@ -1424,6 +1443,70 @@
           </section>
         </section>
 
+        <!-- The owner's control session only: every instance, and the way into
+             each. See js/instances.js and spec 14-instances.md. -->
+        <section class="view view-wide" data-view="instances" data-path="/owner/instances" id="instances-panel" hidden>
+          <h2 class="view-title" data-i18n="instances.heading"></h2>
+          <p class="view-description" data-i18n="instances.description"></p>
+
+          <section class="card">
+            <div class="card-body">
+              <h3 class="card-title" data-i18n="instances.create_heading"></h3>
+              <form id="create-instance-form" class="row g-3 align-items-end" autocomplete="off">
+                <div class="col-md">
+                  <label for="new-instance-name" class="form-label" data-i18n="instances.name_label"></label>
+                  <input id="new-instance-name" class="form-control" name="name" maxlength="80" required />
+                </div>
+                <div class="col-md">
+                  <label for="new-instance-admin" class="form-label" data-i18n="instances.admin_name_label"></label>
+                  <input id="new-instance-admin" class="form-control" name="admin_name" maxlength="80"
+                         data-i18n-attr="placeholder:instances.admin_name_placeholder" />
+                </div>
+                <div class="col-md-auto">
+                  <button type="submit" class="btn btn-primary" data-i18n="instances.create_button"></button>
+                </div>
+              </form>
+              <div id="instance-link-box" class="alert alert-info mt-3 mb-0" hidden>
+                <p id="instance-link-notice" class="mb-2"></p>
+                <div class="input-group">
+                  <code id="instance-link-value" class="form-control text-break"></code>
+                  <button type="button" id="instance-link-copy" class="btn btn-outline-secondary" data-i18n="ui.copy"></button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-body">
+              <p id="instances-disk" class="small text-body-secondary" hidden></p>
+              <div class="table-responsive">
+                <table id="instances-table" class="table table-hover align-middle mb-0" data-empty="instances.empty">
+                  <thead>
+                    <tr>
+                      <th scope="col" data-i18n="instances.table_name"></th>
+                      <th scope="col" data-i18n="instances.table_status"></th>
+                      <th scope="col" data-i18n="instances.table_accounts"></th>
+                      <th scope="col" data-i18n="instances.table_storage"></th>
+                      <th scope="col" data-i18n="instances.table_created"></th>
+                      <th scope="col" data-i18n="instances.table_actions"></th>
+                    </tr>
+                  </thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+
+          <section id="legacy-box" class="card" hidden>
+            <div class="card-body">
+              <h3 class="card-title" data-i18n="instances.legacy_heading"></h3>
+              <p data-i18n="instances.legacy_text"></p>
+              <p id="legacy-used" class="text-body-secondary"></p>
+              <button type="button" id="legacy-end-button" class="btn btn-outline-danger" data-i18n="instances.legacy_end_button"></button>
+            </div>
+          </section>
+        </section>
+
         <!-- Background jobs, owner only; see jobs.js. -->
         <section class="view" data-view="jobs" data-path="/admin/jobs" id="jobs-panel" hidden>
           <h2 class="view-title" data-i18n="jobs.heading"></h2>
@@ -1589,6 +1672,7 @@
   <script src="/js/webhooks.js"></script>
   <script src="/js/settings.js"></script>
   <script src="/js/themes_editor.js"></script>
+  <script src="/js/instances.js"></script>
   <script src="/js/fresh.js"></script>
   <script src="/js/live.js"></script>
   <!-- The game (window.STP), then the Play screen that starts it. -->

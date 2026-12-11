@@ -1,10 +1,9 @@
 # Written by the skill that scaffolded this app; `webserver-upgrade` reads and
 # updates it. Commit it: it is how an update knows where this app started.
 skill: python-webserver
-commit: 057ea0c907fdc0e3afc74170095288ff56d1f8e3
+commit: 1a10454b16f62db151da1db8252c16d477131ccb
 project_name: "Rig Trainer"
 slug: rig-trainer
 port: 34550
 features: [files, api_keys, mcp, webhooks, invite_links, passwords, two_factor, metrics, backups]
-pruned: []
 tests: false
