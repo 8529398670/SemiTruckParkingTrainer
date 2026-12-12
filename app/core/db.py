@@ -54,6 +54,12 @@ BUCKET_FILES = "files"
 BUCKET_IP_NAMES = "ip_names"
 # Rig Trainer: each account's stars and settings. See app/models/game_progress.py.
 BUCKET_GAME_PROGRESS = "game_progress"
+# Read-only links to one account. See app/models/view_links.py.
+BUCKET_VIEW_LINKS = "view_links"
+# Copies of one account's data kept in another, and which record is whose.
+# See app/models/mirrors.py.
+BUCKET_MIRRORS = "mirrors"
+BUCKET_MIRROR_LINKS = "mirror_links"
 # The instance registry. Only control.db writes it; it exists, empty, in every
 # database so all of them have one shape. See app/core/instances.py.
 BUCKET_INSTANCES = "instances"
@@ -72,6 +78,9 @@ BUCKETS = (
     BUCKET_FILES,
     BUCKET_IP_NAMES,
     BUCKET_GAME_PROGRESS,
+    BUCKET_VIEW_LINKS,
+    BUCKET_MIRRORS,
+    BUCKET_MIRROR_LINKS,
     BUCKET_INSTANCES,
     BUCKET_META,
 )

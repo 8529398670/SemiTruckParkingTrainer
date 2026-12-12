@@ -20,8 +20,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from app.core.db import BUCKET_GAME_PROGRESS, Record, Store
+from app.core.db import BUCKET_GAME_PROGRESS, Record, Store, Transaction
 from app.models import to_iso, utc_now
+from app.models.mirrors import MirrorFields, MirrorSync
+from app.models.user_data import CopyOptions, IDMap, PartReport, register_user_data
+from app.models.users import User
 
 # More than there will ever be yards; the cap only stops a script filling the
 # record with made-up ones.
@@ -80,3 +83,56 @@ def reset(store: Store, user_id: int) -> bool:
         existed = tx.get(BUCKET_GAME_PROGRESS, user_id) is not None
         tx.delete(BUCKET_GAME_PROGRESS, user_id)
     return existed
+
+
+def _merge_into(tx: Transaction, user_id: int, source: Record, replace_settings: bool) -> Record:
+    """Folds source's yard results into the account's record (the most stars
+    and the faster run per yard) and, when asked or when the account has none,
+    takes its settings. Answers the record as stored."""
+    record = tx.get(BUCKET_GAME_PROGRESS, user_id) or {"progress": {}, "settings": None}
+    merged = dict(record.get("progress") or {})
+    for level_id, entry in (source.get("progress") or {}).items():
+        merged[level_id] = _better(merged.get(level_id), entry)
+    record["progress"] = dict(list(merged.items())[:MAX_LEVELS])
+    if source.get("settings") is not None and (replace_settings or record.get("settings") is None):
+        record["settings"] = source["settings"]
+    record["updated_at"] = source.get("updated_at") or to_iso(utc_now())
+    tx.put(BUCKET_GAME_PROGRESS, user_id, record)
+    return record
+
+
+def copy_game_progress(tx: Transaction, from_user: User, to_user: User, ids: IDMap, options: CopyOptions) -> PartReport:
+    """Gives to_user from_user's stars and best runs, merged with their own
+    (a yard keeps the most stars and the faster run), and the settings only
+    when to_user has none. Counted by yard."""
+    report = PartReport()
+    source = tx.get(BUCKET_GAME_PROGRESS, from_user.id)
+    if source is None:
+        return report
+    _merge_into(tx, to_user.id, source, replace_settings=False)
+    report.copied = len(source.get("progress") or {})
+    return report
+
+
+class GameProgressMirror:
+    """Keeps one account's record in step with another's. An account has one
+    record, so it is mirrored as a single item (id "progress") that merges
+    into the other account's and never makes a second."""
+
+    RECORD_ID = "progress"
+
+    def fields(self) -> MirrorFields:
+        return MirrorFields(name_field="-")  # one record per account, no name
+
+    def list(self, tx: Transaction, user: User) -> dict[str, Record]:
+        record = tx.get(BUCKET_GAME_PROGRESS, user.id)
+        return {} if record is None else {self.RECORD_ID: record}
+
+    def write(self, tx: Transaction, user: User, record_id: str, record: Record, sync: MirrorSync) -> tuple[str, Record]:
+        return self.RECORD_ID, _merge_into(tx, user.id, record, replace_settings=True)
+
+    def delete(self, tx: Transaction, user: User, record: Record, sync: MirrorSync) -> None:
+        tx.delete(BUCKET_GAME_PROGRESS, user.id)
+
+
+register_user_data("game_progress", copy_game_progress, mirror=GameProgressMirror())

@@ -101,7 +101,7 @@
   S.store = {
     /** fetch the account's copy; called once, before the game starts */
     async load(me) {
-      canWrite = me.role !== 'viewer';
+      canWrite = me.role !== 'viewer' && !me.viewing;
       const server = await Api.request('/api/game/progress');
       mem = { progress: progressFrom(server.progress), settings: settingsFrom(server.settings) };
       const old = canWrite && !server.saved ? legacy() : null;

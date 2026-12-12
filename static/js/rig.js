@@ -9,6 +9,8 @@ const Rig = {
     const S = window.STP;
     Dom.show( Dom.get( "rig-play" ) , true );
     S.scen.applyText( ( key ) => I18n.get( key ) );
+    // Opened through a view link: the stars are shown, nothing is playable.
+    S.viewing = Boolean( me.viewing );
     await S.store.load( me );
     S.App.init();
   },

@@ -112,7 +112,7 @@
   /* --------------------------------------------------------------- menu */
   App.buildMenu = function () {
     const cards = S.scen.LEVELS.map((lv, i) => {
-      const open = S.store.unlocked(i);
+      const open = S.store.unlocked(i) || S.viewing;   // a view shows every yard, none of them playable
       const stars = starRow('stars', S.store.stars(lv.id));
       if (!open) stars.appendChild(Dom.el('i', { class: 'bi bi-lock-fill lock', attrs: { 'aria-hidden': 'true' } }));
       const card = el('button', 'lvcard' + (open ? '' : ' locked'), null, [
@@ -121,7 +121,11 @@
         stars
       ]);
       card.type = 'button';
-      if (open) on(card, 'click', () => this.openBrief(lv.id));
+      const best = S.store.progress[lv.id] && S.store.progress[lv.id].best;
+      if (S.viewing) {
+        card.disabled = true;
+        if (best) card.title = t('game.view.best', { time: U.fmtTime(best.time), pulls: best.pull, hits: best.hit });
+      } else if (open) on(card, 'click', () => this.openBrief(lv.id));
       else card.disabled = true;
       return card;
     });
@@ -171,6 +175,7 @@
   App.parTime = function (sc) { return sc.par.time / R.feel.spd; };
 
   App.openBrief = function (id) {
+    if (S.viewing) return;         // a view link looks, it never plays
     const sc = S.scen.get(id);
     this.pendingId = id;
     $('briefTitle').textContent = sc.free ? sc.name : t('game.brief.title', { n: sc.n, name: sc.name });
@@ -185,6 +190,7 @@
 
   /* --------------------------------------------------------------- play */
   App.start = function (id) {
+    if (S.viewing) return;
     const sc = S.scen.get(id);
     this.sc = sc;
     this.st = V.copy(sc.startState);
@@ -218,6 +224,7 @@
   };
 
   App.startDemo = function (id) {
+    if (S.viewing) return;
     const sc = S.scen.get(id);
     this.sc = sc;
     this.rend.setScene(sc);
