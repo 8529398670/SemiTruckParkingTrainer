@@ -18,17 +18,24 @@ are a single choice the player makes, so the last one sent wins.
 """
 from __future__ import annotations
 
+import re
 from typing import Any
+
+import msgspec
 
 from app.core.db import BUCKET_GAME_PROGRESS, Record, Store, Transaction
 from app.models import to_iso, utc_now
 from app.models.mirrors import MirrorFields, MirrorSync
+from app.models.transfer import BadBundleError
 from app.models.user_data import CopyOptions, IDMap, PartReport, register_user_data
 from app.models.users import User
 
 # More than there will ever be yards; the cap only stops a script filling the
 # record with made-up ones.
 MAX_LEVELS = 64
+
+# A yard's id, as the save route's LevelID pattern has it.
+_LEVEL_ID = re.compile(r"^[a-z0-9_-]{1,32}$")
 
 
 def get(store: Store, user_id: int) -> Record | None:
@@ -114,6 +121,58 @@ def copy_game_progress(tx: Transaction, from_user: User, to_user: User, ids: IDM
     return report
 
 
+def export_game_progress(tx: Transaction, user: User, out: Any) -> None:
+    """One line, the account's record as stored ({progress, settings,
+    updated_at}), when it has one. The account owns it alone, so it moves."""
+    record = tx.get(BUCKET_GAME_PROGRESS, user.id)
+    if record is not None:
+        out.write({
+            "progress": record.get("progress") or {},
+            "settings": record.get("settings"),
+            "updated_at": record.get("updated_at"),
+        })
+
+
+def _checked_line(line: dict[str, Any]) -> Record:
+    """One exported line, held to the shapes the save route takes (a yard id,
+    stars 0 to 3, a best run, the full settings set). Anything else is a bad
+    bundle. Settings are read back whole, so a field the exporter's game did
+    not know takes its default."""
+    from app.routes.game import GameSettings, LevelProgress
+
+    progress = line.get("progress")
+    if not isinstance(progress, dict):
+        raise BadBundleError("game_progress: progress is not an object")
+    if len(progress) > MAX_LEVELS:
+        raise BadBundleError(f"game_progress: more than {MAX_LEVELS} yards")
+    try:
+        for level_id, entry in progress.items():
+            if not _LEVEL_ID.fullmatch(str(level_id)):
+                raise BadBundleError(f"game_progress: {level_id!r} is not a yard id")
+            progress[level_id] = msgspec.to_builtins(msgspec.convert(entry, LevelProgress))
+        settings = line.get("settings")
+        if settings is not None:
+            settings = msgspec.to_builtins(msgspec.convert(settings, GameSettings))
+    except (msgspec.ValidationError, TypeError) as fault:
+        raise BadBundleError(f"game_progress: {fault}") from None
+    updated_at = line.get("updated_at")
+    if updated_at is not None and not isinstance(updated_at, str):
+        raise BadBundleError("game_progress: updated_at is not text")
+    return {"progress": progress, "settings": settings, "updated_at": updated_at}
+
+
+def import_game_progress(tx: Transaction, user: User, reader: Any, ids: IDMap, options: CopyOptions) -> PartReport:
+    """export_game_progress' line merged into user's own record, as
+    copy_game_progress does: a yard keeps the most stars and the faster run,
+    and the settings come only when user has none. Counted by yard."""
+    report = PartReport()
+    for line in reader:
+        source = _checked_line(line)
+        _merge_into(tx, user.id, source, replace_settings=False)
+        report.copied += len(source["progress"])
+    return report
+
+
 class GameProgressMirror:
     """Keeps one account's record in step with another's. An account has one
     record, so it is mirrored as a single item (id "progress") that merges
@@ -135,4 +194,7 @@ class GameProgressMirror:
         tx.delete(BUCKET_GAME_PROGRESS, user.id)
 
 
-register_user_data("game_progress", copy_game_progress, mirror=GameProgressMirror())
+# No left: the account's delete removes the record itself (credentials.delete_user),
+# so a moved account leaves nothing behind.
+register_user_data("game_progress", copy_game_progress, export=export_game_progress,
+                   import_=import_game_progress, mirror=GameProgressMirror())
